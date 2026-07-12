@@ -61,6 +61,9 @@ const ApplyPage = () => {
   const [paying, setPaying] = useState(false);
   const [crbPhone, setCrbPhone] = useState("");
   const [crbPaying, setCrbPaying] = useState(false);
+  const [crbPromptSent, setCrbPromptSent] = useState(false);
+  const [crbTxnId, setCrbTxnId] = useState<string | null>(null);
+  const [crbCheckingStatus, setCrbCheckingStatus] = useState(false);
 
   if (loanIndex !== undefined && !urlLoan) {
     return (
@@ -144,10 +147,14 @@ const ApplyPage = () => {
     }
   };
 
+  // PalPluss transaction lifecycle terminal states:
+  // Success:  SUCCESS
+  // Failure:  FAILED | CANCELLED | REVERSED
   const isSuccessStatus = (s?: string) =>
     !!s && ["SUCCESS", "SUCCESSFUL", "COMPLETED", "COMPLETE", "PAID"].includes(String(s).toUpperCase());
   const isFailureStatus = (s?: string) =>
     !!s && ["FAILED", "FAILURE", "CANCELLED", "CANCELED", "ERROR", "REJECTED", "EXPIRED", "TIMEOUT", "REVERSED"].includes(String(s).toUpperCase());
+  const readResultDesc = (r: any) => r?.resultDesc || r?.resultDescription || r?.result_desc || "";
 
   const checkTransactionStatus = async (txnId: string) => {
     const { data, error } = await supabase.functions.invoke("palpluss-payment", {
@@ -160,48 +167,69 @@ const ApplyPage = () => {
     return data?.data ?? data;
   };
 
-  const startPolling = (txnId: string) => {
-    setCheckingStatus(true);
-    let attempts = 0;
-    const maxAttempts = 30; // ~2 min at 4s
-    const interval = setInterval(async () => {
-      attempts++;
+  // Docs polling strategy: wait 15s, then poll every 10s, stop at terminal state
+  // or after ~5 minutes total.
+  const pollTransaction = (
+    txnId: string,
+    opts: {
+      setChecking: (b: boolean) => void;
+      onSuccess: (res: any) => void;
+      onFailure: (res: any) => void;
+      onTimeout: () => void;
+    },
+  ) => {
+    opts.setChecking(true);
+    const tick = async (attempt: number) => {
       try {
         const res = await checkTransactionStatus(txnId);
         const status = res?.status;
         if (isSuccessStatus(status)) {
-          clearInterval(interval);
-          setCheckingStatus(false);
-          setPromptSent(false);
-          toast({ title: "Payment Confirmed", description: "Your savings payment was received." });
-          setStage("savingsPaid");
+          opts.setChecking(false);
+          opts.onSuccess(res);
           return;
         }
         if (isFailureStatus(status)) {
-          clearInterval(interval);
-          setCheckingStatus(false);
-          setPromptSent(false);
-          toast({
-            title: "Payment Not Successful",
-            description: res?.resultDescription || "The M-Pesa transaction did not complete. Please try again.",
-            variant: "destructive",
-          });
+          opts.setChecking(false);
+          opts.onFailure(res);
           return;
         }
       } catch (_e) {
         // ignore transient errors, keep polling
       }
-      if (attempts >= maxAttempts) {
-        clearInterval(interval);
-        setCheckingStatus(false);
+      if (attempt >= 30) {
+        // 15s initial wait + 30 * 10s ≈ 5 min 15s
+        opts.setChecking(false);
+        opts.onTimeout();
+        return;
+      }
+      setTimeout(() => tick(attempt + 1), 10_000);
+    };
+    setTimeout(() => tick(1), 15_000);
+  };
+
+  const startPolling = (txnId: string) =>
+    pollTransaction(txnId, {
+      setChecking: setCheckingStatus,
+      onSuccess: () => {
+        setPromptSent(false);
+        toast({ title: "Payment Confirmed", description: "Your savings payment was received." });
+        setStage("savingsPaid");
+      },
+      onFailure: (res) => {
+        setPromptSent(false);
+        toast({
+          title: "Payment Not Successful",
+          description: readResultDesc(res) || "The M-Pesa transaction did not complete. Please try again.",
+          variant: "destructive",
+        });
+      },
+      onTimeout: () =>
         toast({
           title: "Still waiting for payment",
           description: "We haven't received confirmation yet. Please complete the M-Pesa prompt or try again.",
           variant: "destructive",
-        });
-      }
-    }, 4000);
-  };
+        }),
+    });
 
   const handlePayCrb = async () => {
     if (!crbPhone) {
@@ -223,11 +251,37 @@ const ApplyPage = () => {
         },
       });
       if (error) throw error;
+      const txnId = data?.data?.transactionId ?? null;
+      setCrbTxnId(txnId);
+      setCrbPromptSent(true);
       toast({
-        title: "Payment Initiated!",
-        description: "Check your phone for the M-Pesa prompt to complete payment.",
+        title: "M-Pesa Prompt Sent",
+        description: "Check your phone and enter your M-Pesa PIN to complete the payment.",
       });
-      setStage("processing");
+      if (txnId) {
+        pollTransaction(txnId, {
+          setChecking: setCrbCheckingStatus,
+          onSuccess: () => {
+            setCrbPromptSent(false);
+            toast({ title: "CRB Payment Confirmed", description: "Your CRB clearance payment was received." });
+            setStage("processing");
+          },
+          onFailure: (res) => {
+            setCrbPromptSent(false);
+            toast({
+              title: "Payment Not Successful",
+              description: readResultDesc(res) || "The M-Pesa transaction did not complete. Please try again.",
+              variant: "destructive",
+            });
+          },
+          onTimeout: () =>
+            toast({
+              title: "Still waiting for payment",
+              description: "We haven't received confirmation yet. Please complete the M-Pesa prompt or try again.",
+              variant: "destructive",
+            }),
+        });
+      }
     } catch (err: any) {
       toast({
         title: "Payment Failed",
@@ -560,7 +614,7 @@ const ApplyPage = () => {
                           toast({ title: "Payment Confirmed", description: "Your savings payment was received." });
                         } else if (isFailureStatus(status)) {
                           setPromptSent(false);
-                          toast({ title: "Payment Not Successful", description: res?.resultDescription || "Please try again.", variant: "destructive" });
+                          toast({ title: "Payment Not Successful", description: readResultDesc(res) || "Please try again.", variant: "destructive" });
                         } else {
                           toast({ title: "Still pending", description: "Payment has not been completed yet." });
                         }
@@ -649,18 +703,78 @@ const ApplyPage = () => {
                   placeholder="e.g. 0712345678"
                   value={crbPhone}
                   onChange={(e) => setCrbPhone(e.target.value)}
+                  disabled={crbPromptSent}
                 />
               </div>
 
-              <Button className="w-full text-base py-5" onClick={handlePayCrb} disabled={crbPaying}>
-                {crbPaying ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing Payment...
-                  </>
-                ) : (
-                  `Pay Ksh. ${CRB_FEE} to Clear CRB`
-                )}
-              </Button>
+              {!crbPromptSent ? (
+                <Button className="w-full text-base py-5" onClick={handlePayCrb} disabled={crbPaying}>
+                  {crbPaying ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Sending M-Pesa Prompt...
+                    </>
+                  ) : (
+                    `Pay Ksh. ${CRB_FEE} to Clear CRB`
+                  )}
+                </Button>
+              ) : (
+                <div className="space-y-3">
+                  <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 text-sm text-foreground">
+                    <p className="font-semibold mb-1">M-Pesa prompt sent to {crbPhone}</p>
+                    <p className="text-muted-foreground">
+                      Enter your M-Pesa PIN on your phone to complete the payment of Ksh. {CRB_FEE}. We will automatically confirm once the transaction is successful.
+                    </p>
+                  </div>
+                  <Button className="w-full text-base py-5" disabled>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    {crbCheckingStatus ? "Waiting for M-Pesa confirmation..." : "Awaiting payment..."}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    className="w-full"
+                    disabled={!crbTxnId || crbCheckingStatus}
+                    onClick={async () => {
+                      if (!crbTxnId) return;
+                      setCrbCheckingStatus(true);
+                      try {
+                        const res = await checkTransactionStatus(crbTxnId);
+                        const status = res?.status;
+                        if (isSuccessStatus(status)) {
+                          setCrbPromptSent(false);
+                          setStage("processing");
+                          toast({ title: "CRB Payment Confirmed", description: "Your CRB clearance payment was received." });
+                        } else if (isFailureStatus(status)) {
+                          setCrbPromptSent(false);
+                          toast({ title: "Payment Not Successful", description: readResultDesc(res) || "Please try again.", variant: "destructive" });
+                        } else {
+                          toast({ title: "Still pending", description: "Payment has not been completed yet." });
+                        }
+                      } catch (e: any) {
+                        toast({ title: "Status check failed", description: e.message || "Try again.", variant: "destructive" });
+                      } finally {
+                        setCrbCheckingStatus(false);
+                      }
+                    }}
+                  >
+                    Check payment status now
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => {
+                      setCrbPromptSent(false);
+                      setCrbTxnId(null);
+                      toast({
+                        title: "Payment not completed",
+                        description: "You can try sending the M-Pesa prompt again.",
+                        variant: "destructive",
+                      });
+                    }}
+                  >
+                    Payment failed / cancel
+                  </Button>
+                </div>
+              )}
 
               <p className="text-xs text-center text-muted-foreground">
                 Once your ID is cleared from CRB, your funds will be released immediately.
