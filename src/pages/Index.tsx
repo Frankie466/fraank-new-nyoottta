@@ -85,24 +85,6 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Loan Options */}
-      <section className="max-w-5xl mx-auto px-4 py-12">
-        <h2 className="font-heading text-2xl md:text-3xl font-bold text-foreground mb-2">Choose Your Loan</h2>
-        <p className="text-muted-foreground mb-6">
-          Select a funding amount. Enjoy quick withdrawal on every disbursement.
-        </p>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-          {LOAN_OPTIONS.map((loan, i) => (
-            <LoanCard
-              key={loan.amount}
-              {...loan}
-              selected={false}
-              onSelect={() => navigate(`/apply/${i}`)}
-            />
-          ))}
-        </div>
-      </section>
-
       {/* Footer */}
       <footer className="bg-secondary py-6 text-center text-sm text-muted-foreground">
         © 2026 Nyota Youth Fund. Empowering the next generation.
