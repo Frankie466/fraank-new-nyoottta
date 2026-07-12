@@ -1,23 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import LoanCard from "@/components/LoanCard";
 import { LiveNotificationTicker } from "@/components/LiveNotificationTicker";
 import { Banknote, ShieldCheck, Clock, Sparkles } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-
-const LOAN_OPTIONS = [
-  { amount: 5000, withdrawalFee: 150 },
-  { amount: 10000, withdrawalFee: 200 },
-  { amount: 20000, withdrawalFee: 250 },
-  { amount: 30000, withdrawalFee: 350 },
-  { amount: 50000, withdrawalFee: 450 },
-  { amount: 75000, withdrawalFee: 550 },
-  { amount: 100000, withdrawalFee: 700 },
-  { amount: 150000, withdrawalFee: 900 },
-  { amount: 200000, withdrawalFee: 1200 },
-  { amount: 250000, withdrawalFee: 1500 },
-];
 
 const features = [
   { icon: Clock, title: "Fast Approval", desc: "Get your loan approved within 24 hours" },
@@ -49,7 +35,7 @@ const Index = () => {
           </DialogHeader>
           {!declined && (
             <DialogFooter className="flex-col sm:flex-col gap-2 sm:space-x-0">
-              <Button className="w-full" onClick={() => setWelcomeOpen(false)}>
+              <Button className="w-full" onClick={() => navigate("/apply")}>
                 Yes, I'm Ready
               </Button>
               <Button variant="outline" className="w-full" onClick={() => setDeclined(true)}>
@@ -95,24 +81,6 @@ const Index = () => {
                 <p className="text-sm text-muted-foreground">{f.desc}</p>
               </div>
             </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Loan Options */}
-      <section className="max-w-5xl mx-auto px-4 py-12">
-        <h2 className="font-heading text-2xl md:text-3xl font-bold text-foreground mb-2">Choose Your Loan</h2>
-        <p className="text-muted-foreground mb-6">
-          Select a funding amount. Enjoy quick withdrawal on every disbursement.
-        </p>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-          {LOAN_OPTIONS.map((loan, i) => (
-            <LoanCard
-              key={loan.amount}
-              {...loan}
-              selected={false}
-              onSelect={() => navigate(`/apply/${i}`)}
-            />
           ))}
         </div>
       </section>

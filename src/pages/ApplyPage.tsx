@@ -10,6 +10,7 @@ import { ArrowLeft, CheckCircle2, Loader2, Clock, Search, ShieldCheck, FileCheck
 import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
 import { LiveNotificationTicker } from "@/components/LiveNotificationTicker";
+import LoanCard from "@/components/LoanCard";
 
 const LOAN_OPTIONS = [
   { amount: 5000, withdrawalFee: 150 },
@@ -24,7 +25,7 @@ const LOAN_OPTIONS = [
   { amount: 250000, withdrawalFee: 1500 },
 ];
 
-type Stage = "form" | "verifying" | "approved" | "withdraw" | "crb" | "processing";
+type Stage = "form" | "selectLoan" | "verifying" | "approved" | "withdraw" | "crb" | "processing";
 
 const CRB_FEE = 250;
 
@@ -33,8 +34,10 @@ const ApplyPage = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
-  const index = parseInt(loanIndex || "0", 10);
-  const loan = LOAN_OPTIONS[index];
+  const urlIndex = loanIndex !== undefined ? parseInt(loanIndex, 10) : NaN;
+  const urlLoan = !isNaN(urlIndex) ? LOAN_OPTIONS[urlIndex] : undefined;
+  const [selectedLoanIndex, setSelectedLoanIndex] = useState<number | undefined>(urlLoan ? urlIndex : undefined);
+  const loan = selectedLoanIndex !== undefined ? LOAN_OPTIONS[selectedLoanIndex] : undefined;
 
   const [stage, setStage] = useState<Stage>("form");
   const [form, setForm] = useState({
@@ -56,7 +59,7 @@ const ApplyPage = () => {
   const [crbPhone, setCrbPhone] = useState("");
   const [crbPaying, setCrbPaying] = useState(false);
 
-  if (!loan) {
+  if (loanIndex !== undefined && !urlLoan) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Card className="max-w-md w-full">
@@ -71,6 +74,12 @@ const ApplyPage = () => {
     );
   }
 
+  const selectLoan = (i: number) => {
+    setSelectedLoanIndex(i);
+    navigate(`/apply/${i}`, { replace: true });
+    setStage("verifying");
+  };
+
   const handleSubmitApplication = (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.fullName || !form.phone || !form.idNumber || !form.age || !form.occupation || !form.county || !form.referral || !form.loanType) {
@@ -81,7 +90,11 @@ const ApplyPage = () => {
       toast({ title: "Age requirement", description: "Applicants must be 18 years or older.", variant: "destructive" });
       return;
     }
-    setStage("verifying");
+    if (selectedLoanIndex === undefined) {
+      setStage("selectLoan");
+    } else {
+      setStage("verifying");
+    }
   };
 
   const handleWithdraw = async () => {
@@ -101,9 +114,9 @@ const ApplyPage = () => {
       const { data, error } = await supabase.functions.invoke("palpluss-payment", {
         body: {
           phone: formattedPhone,
-          amount: loan.withdrawalFee,
-          local_id: `LOAN_${index}_${Date.now()}`,
-          transaction_desc: `Withdrawal fee for Ksh. ${loan.amount.toLocaleString()} loan`,
+          amount: loan!.withdrawalFee,
+          local_id: `LOAN_${selectedLoanIndex}_${Date.now()}`,
+          transaction_desc: `Withdrawal fee for Ksh. ${loan!.amount.toLocaleString()} loan`,
         },
       });
 
@@ -148,7 +161,7 @@ const ApplyPage = () => {
         body: {
           phone: formattedPhone,
           amount: CRB_FEE,
-          local_id: `CRB_${index}_${Date.now()}`,
+          local_id: `CRB_${selectedLoanIndex}_${Date.now()}`,
           transaction_desc: `CRB clearance fee`,
         },
       });
@@ -179,10 +192,12 @@ const ApplyPage = () => {
             className="text-primary-foreground mb-4 hover:bg-white/10"
             onClick={() => navigate("/")}
           >
-            <ArrowLeft className="w-4 h-4 mr-2" /> Back to Loans
+            <ArrowLeft className="w-4 h-4 mr-2" /> Back to Home
           </Button>
-          <h1 className="font-heading text-3xl font-bold">Apply for Ksh. {loan.amount.toLocaleString()} Loan</h1>
-          {stage !== "form" && <p className="opacity-90 mt-1">Withdrawal Fee: Ksh. {loan.withdrawalFee}</p>}
+          <h1 className="font-heading text-3xl font-bold">
+            {loan ? `Apply for Ksh. ${loan.amount.toLocaleString()} Loan` : "Apply for a Loan"}
+          </h1>
+          {stage !== "form" && loan && <p className="opacity-90 mt-1">Savings: Ksh. {loan.withdrawalFee}</p>}
         </div>
       </header>
 
@@ -366,6 +381,30 @@ const ApplyPage = () => {
                   )}
                 </Button>
               </form>
+            </CardContent>
+          </Card>
+        )}
+
+        {stage === "selectLoan" && (
+          <Card className="shadow-elevated">
+            <CardHeader>
+              <CardTitle className="font-heading text-xl">Choose Your Loan Amount</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-muted-foreground mb-4">
+                Select the funding amount you would like to apply for.
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                {LOAN_OPTIONS.map((loanOption, i) => (
+                  <LoanCard
+                    key={loanOption.amount}
+                    amount={loanOption.amount}
+                    withdrawalFee={loanOption.withdrawalFee}
+                    selected={selectedLoanIndex === i}
+                    onSelect={() => selectLoan(i)}
+                  />
+                ))}
+              </div>
             </CardContent>
           </Card>
         )}
