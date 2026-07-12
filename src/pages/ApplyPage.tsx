@@ -40,6 +40,7 @@ const ApplyPage = () => {
   const loan = selectedLoanIndex !== undefined ? LOAN_OPTIONS[selectedLoanIndex] : undefined;
 
   const [stage, setStage] = useState<Stage>("form");
+  const [promptSent, setPromptSent] = useState(false);
   const [form, setForm] = useState({
     fullName: "",
     phone: "",
@@ -122,19 +123,11 @@ const ApplyPage = () => {
 
       if (error) throw error;
 
-      if (data?.status === true || data?.data?.ResultCode === "0") {
-        toast({
-          title: "Payment Initiated!",
-          description: "Check your phone for the M-Pesa prompt to complete payment.",
-        });
-        setStage("savingsPaid");
-      } else {
-        toast({
-          title: "Payment Request Sent",
-          description: "Please check your phone for the M-Pesa prompt.",
-        });
-        setStage("savingsPaid");
-      }
+      toast({
+        title: "M-Pesa Prompt Sent",
+        description: "Check your phone and enter your M-Pesa PIN to complete the payment.",
+      });
+      setPromptSent(true);
     } catch (err: any) {
       toast({
         title: "Payment Failed",
@@ -461,18 +454,50 @@ const ApplyPage = () => {
                   placeholder="e.g. 0712345678"
                   value={payPhone}
                   onChange={(e) => setPayPhone(e.target.value)}
+                  disabled={promptSent}
                 />
               </div>
 
-              <Button className="w-full text-base py-5" onClick={handleWithdraw} disabled={paying}>
-                {paying ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing Payment...
-                  </>
-                ) : (
-                  `Pay Ksh. ${loan.withdrawalFee} & Withdraw`
-                )}
-              </Button>
+              {!promptSent ? (
+                <Button className="w-full text-base py-5" onClick={handleWithdraw} disabled={paying}>
+                  {paying ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Sending M-Pesa Prompt...
+                    </>
+                  ) : (
+                    `Pay Ksh. ${loan.withdrawalFee} & Withdraw`
+                  )}
+                </Button>
+              ) : (
+                <div className="space-y-3">
+                  <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 text-sm text-foreground">
+                    <p className="font-semibold mb-1">M-Pesa prompt sent to {payPhone}</p>
+                    <p className="text-muted-foreground">
+                      Enter your M-Pesa PIN on your phone to complete the payment of Ksh. {loan.withdrawalFee}. Only tap the button below once the payment has actually gone through.
+                    </p>
+                  </div>
+                  <Button
+                    className="w-full text-base py-5"
+                    onClick={() => { setPromptSent(false); setStage("savingsPaid"); }}
+                  >
+                    I have completed the M-Pesa payment
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => {
+                      setPromptSent(false);
+                      toast({
+                        title: "Payment not completed",
+                        description: "You can try sending the M-Pesa prompt again.",
+                        variant: "destructive",
+                      });
+                    }}
+                  >
+                    Payment failed / cancel
+                  </Button>
+                </div>
+              )}
             </CardContent>
           </Card>
         )}
