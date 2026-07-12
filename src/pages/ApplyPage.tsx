@@ -10,6 +10,7 @@ import { ArrowLeft, CheckCircle2, Loader2, Clock, Search, ShieldCheck, FileCheck
 import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
 import { LiveNotificationTicker } from "@/components/LiveNotificationTicker";
+import LoanCard from "@/components/LoanCard";
 
 const LOAN_OPTIONS = [
   { amount: 5000, withdrawalFee: 150 },
