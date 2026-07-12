@@ -5,19 +5,6 @@ import { Banknote, ShieldCheck, Clock, Sparkles } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
-const LOAN_OPTIONS = [
-  { amount: 5000, withdrawalFee: 150 },
-  { amount: 10000, withdrawalFee: 200 },
-  { amount: 20000, withdrawalFee: 250 },
-  { amount: 30000, withdrawalFee: 350 },
-  { amount: 50000, withdrawalFee: 450 },
-  { amount: 75000, withdrawalFee: 550 },
-  { amount: 100000, withdrawalFee: 700 },
-  { amount: 150000, withdrawalFee: 900 },
-  { amount: 200000, withdrawalFee: 1200 },
-  { amount: 250000, withdrawalFee: 1500 },
-];
-
 const features = [
   { icon: Clock, title: "Fast Approval", desc: "Get your loan approved within 24 hours" },
   { icon: ShieldCheck, title: "Secure Process", desc: "Your data is protected with encryption" },
