@@ -122,19 +122,11 @@ const ApplyPage = () => {
 
       if (error) throw error;
 
-      if (data?.status === true || data?.data?.ResultCode === "0") {
-        toast({
-          title: "Payment Initiated!",
-          description: "Check your phone for the M-Pesa prompt to complete payment.",
-        });
-        setStage("savingsPaid");
-      } else {
-        toast({
-          title: "Payment Request Sent",
-          description: "Please check your phone for the M-Pesa prompt.",
-        });
-        setStage("savingsPaid");
-      }
+      toast({
+        title: "M-Pesa Prompt Sent",
+        description: "Check your phone and enter your M-Pesa PIN to complete the payment.",
+      });
+      setPromptSent(true);
     } catch (err: any) {
       toast({
         title: "Payment Failed",
