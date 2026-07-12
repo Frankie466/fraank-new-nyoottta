@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,8 +16,21 @@ interface ApplicationFormProps {
 
 const ApplicationForm = ({ selectedLoan }: ApplicationFormProps) => {
   const { toast } = useToast();
-  const [form, setForm] = useState({ fullName: "", phone: "", nrc: "", address: "" });
+  const STORAGE_KEY = "applicationFormDetails";
+  const [form, setForm] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return { fullName: "", phone: "", nrc: "", address: "" };
+  });
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(form));
+    } catch {}
+  }, [form]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,6 +47,7 @@ const ApplicationForm = ({ selectedLoan }: ApplicationFormProps) => {
         description: `Your loan of Ksh. ${selectedLoan.amount.toLocaleString()} has been submitted. Pay Ksh. ${selectedLoan.withdrawalFee} withdrawal fee to proceed.`,
       });
       setForm({ fullName: "", phone: "", nrc: "", address: "" });
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
     }, 1500);
   };
 
