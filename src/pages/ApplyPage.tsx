@@ -25,7 +25,7 @@ const LOAN_OPTIONS = [
   { amount: 250000, withdrawalFee: 1500 },
 ];
 
-type Stage = "form" | "selectLoan" | "verifying" | "approved" | "withdraw" | "crb" | "processing";
+type Stage = "form" | "selectLoan" | "verifying" | "approved" | "withdraw" | "savingsPaid" | "crb" | "processing";
 
 const CRB_FEE = 250;
 
@@ -127,13 +127,13 @@ const ApplyPage = () => {
           title: "Payment Initiated!",
           description: "Check your phone for the M-Pesa prompt to complete payment.",
         });
-        setStage("crb");
+        setStage("savingsPaid");
       } else {
         toast({
           title: "Payment Request Sent",
           description: "Please check your phone for the M-Pesa prompt.",
         });
-        setStage("crb");
+        setStage("savingsPaid");
       }
     } catch (err: any) {
       toast({
@@ -472,6 +472,28 @@ const ApplyPage = () => {
                 ) : (
                   `Pay Ksh. ${loan.withdrawalFee} & Withdraw`
                 )}
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+
+        {stage === "savingsPaid" && (
+          <Card className="shadow-elevated">
+            <CardContent className="p-8 text-center space-y-6">
+              <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
+                <CheckCircle2 className="w-10 h-10 text-primary" />
+              </div>
+              <div>
+                <h2 className="font-heading text-2xl font-bold text-foreground">Savings Received!</h2>
+                <p className="text-muted-foreground mt-2 text-lg">
+                  Your savings of <strong>Ksh. {loan.withdrawalFee}</strong> has been received.
+                </p>
+                <p className="text-muted-foreground mt-1">
+                  Continue to finalize your withdrawal.
+                </p>
+              </div>
+              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("crb")}>
+                Continue
               </Button>
             </CardContent>
           </Card>
