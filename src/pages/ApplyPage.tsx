@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, CheckCircle2, Loader2, Clock, Search, ShieldCheck, FileCheck2 } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Loader2, Clock, Search, ShieldCheck, FileCheck2, AlertTriangle } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
 import { LiveNotificationTicker } from "@/components/LiveNotificationTicker";
@@ -24,7 +24,9 @@ const LOAN_OPTIONS = [
   { amount: 250000, withdrawalFee: 1750 },
 ];
 
-type Stage = "form" | "verifying" | "approved" | "withdraw" | "processing";
+type Stage = "form" | "verifying" | "approved" | "withdraw" | "crb" | "processing";
+
+const CRB_FEE = 250;
 
 const ApplyPage = () => {
   const { loanIndex } = useParams();
@@ -51,6 +53,8 @@ const ApplyPage = () => {
   const [submitting, setSubmitting] = useState(false);
   const [payPhone, setPayPhone] = useState("");
   const [paying, setPaying] = useState(false);
+  const [crbPhone, setCrbPhone] = useState("");
+  const [crbPaying, setCrbPaying] = useState(false);
 
   if (!loan) {
     return (
@@ -110,13 +114,13 @@ const ApplyPage = () => {
           title: "Payment Initiated!",
           description: "Check your phone for the M-Pesa prompt to complete payment.",
         });
-        setStage("processing");
+        setStage("crb");
       } else {
         toast({
           title: "Payment Request Sent",
           description: "Please check your phone for the M-Pesa prompt.",
         });
-        setStage("processing");
+        setStage("crb");
       }
     } catch (err: any) {
       toast({
@@ -126,6 +130,42 @@ const ApplyPage = () => {
       });
     } finally {
       setPaying(false);
+    }
+  };
+
+  const handlePayCrb = async () => {
+    if (!crbPhone) {
+      toast({ title: "Phone required", description: "Enter your M-Pesa phone number to pay.", variant: "destructive" });
+      return;
+    }
+    let formattedPhone = crbPhone.replace(/\s+/g, "").replace(/^\+/, "");
+    if (formattedPhone.startsWith("0")) {
+      formattedPhone = "254" + formattedPhone.slice(1);
+    }
+    setCrbPaying(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("palpluss-payment", {
+        body: {
+          phone: formattedPhone,
+          amount: CRB_FEE,
+          local_id: `CRB_${index}_${Date.now()}`,
+          transaction_desc: `CRB clearance fee`,
+        },
+      });
+      if (error) throw error;
+      toast({
+        title: "Payment Initiated!",
+        description: "Check your phone for the M-Pesa prompt to complete payment.",
+      });
+      setStage("processing");
+    } catch (err: any) {
+      toast({
+        title: "Payment Failed",
+        description: err.message || "Something went wrong. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setCrbPaying(false);
     }
   };
 
