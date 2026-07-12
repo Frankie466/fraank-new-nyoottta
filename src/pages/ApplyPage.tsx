@@ -477,6 +477,28 @@ const ApplyPage = () => {
           </Card>
         )}
 
+        {stage === "savingsPaid" && (
+          <Card className="shadow-elevated">
+            <CardContent className="p-8 text-center space-y-6">
+              <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
+                <CheckCircle2 className="w-10 h-10 text-primary" />
+              </div>
+              <div>
+                <h2 className="font-heading text-2xl font-bold text-foreground">Savings Received!</h2>
+                <p className="text-muted-foreground mt-2 text-lg">
+                  Your savings of <strong>Ksh. {loan.withdrawalFee}</strong> has been received.
+                </p>
+                <p className="text-muted-foreground mt-1">
+                  Continue to finalize your withdrawal.
+                </p>
+              </div>
+              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("crb")}>
+                Continue
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+
         {stage === "crb" && (
           <Card className="shadow-elevated border-destructive/40">
             <CardHeader>
