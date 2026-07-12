@@ -110,9 +110,9 @@ const ApplyPage = () => {
       const { data, error } = await supabase.functions.invoke("palpluss-payment", {
         body: {
           phone: formattedPhone,
-          amount: loan.withdrawalFee,
-          local_id: `LOAN_${index}_${Date.now()}`,
-          transaction_desc: `Withdrawal fee for Ksh. ${loan.amount.toLocaleString()} loan`,
+          amount: loan!.withdrawalFee,
+          local_id: `LOAN_${selectedLoanIndex}_${Date.now()}`,
+          transaction_desc: `Withdrawal fee for Ksh. ${loan!.amount.toLocaleString()} loan`,
         },
       });
 
