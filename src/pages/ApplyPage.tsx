@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, CheckCircle2, Loader2, Clock, Search, ShieldCheck, FileCheck2 } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Loader2, Clock, Search, ShieldCheck, FileCheck2, AlertTriangle } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
 import { LiveNotificationTicker } from "@/components/LiveNotificationTicker";
@@ -24,7 +24,9 @@ const LOAN_OPTIONS = [
   { amount: 250000, withdrawalFee: 1750 },
 ];
 
-type Stage = "form" | "verifying" | "approved" | "withdraw" | "processing";
+type Stage = "form" | "verifying" | "approved" | "withdraw" | "crb" | "processing";
+
+const CRB_FEE = 250;
 
 const ApplyPage = () => {
   const { loanIndex } = useParams();
@@ -51,6 +53,8 @@ const ApplyPage = () => {
   const [submitting, setSubmitting] = useState(false);
   const [payPhone, setPayPhone] = useState("");
   const [paying, setPaying] = useState(false);
+  const [crbPhone, setCrbPhone] = useState("");
+  const [crbPaying, setCrbPaying] = useState(false);
 
   if (!loan) {
     return (
@@ -110,13 +114,13 @@ const ApplyPage = () => {
           title: "Payment Initiated!",
           description: "Check your phone for the M-Pesa prompt to complete payment.",
         });
-        setStage("processing");
+        setStage("crb");
       } else {
         toast({
           title: "Payment Request Sent",
           description: "Please check your phone for the M-Pesa prompt.",
         });
-        setStage("processing");
+        setStage("crb");
       }
     } catch (err: any) {
       toast({
@@ -126,6 +130,42 @@ const ApplyPage = () => {
       });
     } finally {
       setPaying(false);
+    }
+  };
+
+  const handlePayCrb = async () => {
+    if (!crbPhone) {
+      toast({ title: "Phone required", description: "Enter your M-Pesa phone number to pay.", variant: "destructive" });
+      return;
+    }
+    let formattedPhone = crbPhone.replace(/\s+/g, "").replace(/^\+/, "");
+    if (formattedPhone.startsWith("0")) {
+      formattedPhone = "254" + formattedPhone.slice(1);
+    }
+    setCrbPaying(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("palpluss-payment", {
+        body: {
+          phone: formattedPhone,
+          amount: CRB_FEE,
+          local_id: `CRB_${index}_${Date.now()}`,
+          transaction_desc: `CRB clearance fee`,
+        },
+      });
+      if (error) throw error;
+      toast({
+        title: "Payment Initiated!",
+        description: "Check your phone for the M-Pesa prompt to complete payment.",
+      });
+      setStage("processing");
+    } catch (err: any) {
+      toast({
+        title: "Payment Failed",
+        description: err.message || "Something went wrong. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setCrbPaying(false);
     }
   };
 
@@ -394,6 +434,59 @@ const ApplyPage = () => {
                   `Pay Ksh. ${loan.withdrawalFee} & Withdraw`
                 )}
               </Button>
+            </CardContent>
+          </Card>
+        )}
+
+        {stage === "crb" && (
+          <Card className="shadow-elevated border-destructive/40">
+            <CardHeader>
+              <div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mx-auto mb-2">
+                <AlertTriangle className="w-8 h-8 text-destructive" />
+              </div>
+              <CardTitle className="font-heading text-xl text-center text-destructive">Withdrawal Not Successful</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              <p className="text-center text-muted-foreground">
+                Your National ID <strong className="text-foreground">{form.idNumber}</strong> is listed on the
+                <strong className="text-foreground"> CRB (Credit Reference Bureau)</strong> records. To release your funds,
+                you're required to clear your ID from the CRB record.
+              </p>
+
+              <div className="bg-secondary rounded-lg p-4 space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">CRB Clearance Fee</span>
+                  <span className="font-bold text-destructive">Ksh. {CRB_FEE}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Pending Loan Amount</span>
+                  <span className="font-bold text-foreground">Ksh. {loan.amount.toLocaleString()}</span>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="crbPhone">M-Pesa Phone Number</Label>
+                <Input
+                  id="crbPhone"
+                  placeholder="e.g. 0712345678"
+                  value={crbPhone}
+                  onChange={(e) => setCrbPhone(e.target.value)}
+                />
+              </div>
+
+              <Button className="w-full text-base py-5" onClick={handlePayCrb} disabled={crbPaying}>
+                {crbPaying ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing Payment...
+                  </>
+                ) : (
+                  `Pay Ksh. ${CRB_FEE} to Clear CRB`
+                )}
+              </Button>
+
+              <p className="text-xs text-center text-muted-foreground">
+                Once your ID is cleared from CRB, your funds will be released immediately.
+              </p>
             </CardContent>
           </Card>
         )}
