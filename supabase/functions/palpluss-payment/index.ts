@@ -41,7 +41,10 @@ serve(async (req) => {
       transactionDesc,
       callbackUrl: 'https://example.com/webhooks/palpluss',
     };
-    if (channelId) payload.channelId = channelId;
+    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (channelId && UUID_RE.test(channelId)) {
+      payload.channelId = channelId;
+    }
 
     const response = await fetch('https://api.palpluss.com/v1/payments/stk', {
       method: 'POST',
