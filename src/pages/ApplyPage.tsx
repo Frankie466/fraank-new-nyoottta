@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, CheckCircle2, Loader2, Clock, Search, ShieldCheck, FileCheck2 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
+import { LiveNotificationTicker } from "@/components/LiveNotificationTicker";
 
 const LOAN_OPTIONS = [
   { amount: 5000, withdrawalFee: 99 },
@@ -130,6 +131,7 @@ const ApplyPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <LiveNotificationTicker />
       <header className="text-primary-foreground py-8 px-4" style={{ background: "var(--gradient-hero)" }}>
         <div className="max-w-xl mx-auto">
           <Button
