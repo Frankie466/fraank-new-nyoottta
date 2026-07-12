@@ -147,13 +147,16 @@ const ApplyPage = () => {
   const isSuccessStatus = (s?: string) =>
     !!s && ["SUCCESS", "SUCCESSFUL", "COMPLETED", "COMPLETE", "PAID"].includes(String(s).toUpperCase());
   const isFailureStatus = (s?: string) =>
-    !!s && ["FAILED", "FAILURE", "CANCELLED", "CANCELED", "ERROR", "REJECTED", "EXPIRED", "TIMEOUT"].includes(String(s).toUpperCase());
+    !!s && ["FAILED", "FAILURE", "CANCELLED", "CANCELED", "ERROR", "REJECTED", "EXPIRED", "TIMEOUT", "REVERSED"].includes(String(s).toUpperCase());
 
   const checkTransactionStatus = async (txnId: string) => {
     const { data, error } = await supabase.functions.invoke("palpluss-payment", {
       body: { transactionId: txnId },
     });
     if (error) throw error;
+    if (data?.success === false && data?.data?.status !== "UNKNOWN") {
+      throw new Error(data?.error?.details?.message || data?.error?.message || "Unable to confirm payment status.");
+    }
     return data?.data ?? data;
   };
 
