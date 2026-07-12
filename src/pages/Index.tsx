@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import LoanCard from "@/components/LoanCard";
-import { Banknote, ShieldCheck, Clock, Sparkles } from "lucide-react";
+import { Banknote, ShieldCheck, Clock, Sparkles, Bell } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
@@ -18,6 +18,19 @@ const LOAN_OPTIONS = [
   { amount: 250000, withdrawalFee: 1750 },
 ];
 
+const NOTIFICATIONS = [
+  { name: "David", amount: 5000, time: "3 minutes ago" },
+  { name: "Grace", amount: 10000, time: "5 minutes ago" },
+  { name: "Peter", amount: 20000, time: "7 minutes ago" },
+  { name: "Mary", amount: 30000, time: "12 minutes ago" },
+  { name: "John", amount: 50000, time: "15 minutes ago" },
+  { name: "Lucy", amount: 75000, time: "18 minutes ago" },
+  { name: "Samuel", amount: 100000, time: "21 minutes ago" },
+  { name: "Alice", amount: 150000, time: "24 minutes ago" },
+  { name: "Daniel", amount: 200000, time: "29 minutes ago" },
+  { name: "Joy", amount: 250000, time: "32 minutes ago" },
+];
+
 const features = [
   { icon: Clock, title: "Fast Approval", desc: "Get your loan approved within 24 hours" },
   { icon: ShieldCheck, title: "Secure Process", desc: "Your data is protected with encryption" },
@@ -28,6 +41,14 @@ const Index = () => {
   const navigate = useNavigate();
   const [welcomeOpen, setWelcomeOpen] = useState(true);
   const [declined, setDeclined] = useState(false);
+  const [noticeIndex, setNoticeIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setNoticeIndex((i) => (i + 1) % NOTIFICATIONS.length);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, []);
 
   return (
     <div className="min-h-screen bg-background">
@@ -63,6 +84,21 @@ const Index = () => {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Live notification ticker */}
+      <div className="bg-secondary border-b border-border py-2 px-4">
+        <div className="max-w-5xl mx-auto flex items-center justify-center gap-2 text-sm text-muted-foreground">
+          <Bell className="w-4 h-4 text-primary shrink-0" />
+          <span className="truncate">
+            <strong className="text-foreground font-medium">{NOTIFICATIONS[noticeIndex].name}</strong>{" "}
+            just received{" "}
+            <strong className="text-foreground font-medium">
+              Ksh. {NOTIFICATIONS[noticeIndex].amount.toLocaleString()}
+            </strong>{" "}
+            — {NOTIFICATIONS[noticeIndex].time}
+          </span>
+        </div>
+      </div>
 
       {/* Hero */}
       <header
