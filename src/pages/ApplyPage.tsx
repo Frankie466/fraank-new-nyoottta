@@ -157,7 +157,7 @@ const ApplyPage = () => {
         body: {
           phone: formattedPhone,
           amount: CRB_FEE,
-          local_id: `CRB_${index}_${Date.now()}`,
+          local_id: `CRB_${selectedLoanIndex}_${Date.now()}`,
           transaction_desc: `CRB clearance fee`,
         },
       });
