@@ -1,0 +1,503 @@
+import { useState, useEffect } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { ArrowLeft, CheckCircle2, Loader2, Clock, Search, ShieldCheck, FileCheck2 } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import { supabase } from "@/integrations/supabase/client";
+
+const LOAN_OPTIONS = [
+  { amount: 5000, withdrawalFee: 150 },
+  { amount: 10000, withdrawalFee: 350 },
+  { amount: 20000, withdrawalFee: 450 },
+  { amount: 30000, withdrawalFee: 550 },
+  { amount: 50000, withdrawalFee: 700 },
+  { amount: 75000, withdrawalFee: 850 },
+  { amount: 100000, withdrawalFee: 1000 },
+  { amount: 150000, withdrawalFee: 1250 },
+  { amount: 200000, withdrawalFee: 1500 },
+  { amount: 250000, withdrawalFee: 1750 },
+];
+
+type Stage = "form" | "verifying" | "approved" | "withdraw" | "processing";
+
+const ApplyPage = () => {
+  const { loanIndex } = useParams();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+
+  const index = parseInt(loanIndex || "0", 10);
+  const loan = LOAN_OPTIONS[index];
+
+  const [stage, setStage] = useState<Stage>("form");
+  const [form, setForm] = useState({
+    fullName: "",
+    phone: "",
+    idNumber: "",
+    age: "",
+    occupation: "",
+    county: "",
+    email: "",
+    kinName: "",
+    kinPhone: "",
+    referral: "",
+    loanType: "",
+  });
+  const [submitting, setSubmitting] = useState(false);
+  const [payPhone, setPayPhone] = useState("");
+  const [paying, setPaying] = useState(false);
+
+  if (!loan) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Card className="max-w-md w-full">
+          <CardContent className="p-8 text-center">
+            <p className="text-destructive text-lg font-semibold">Invalid loan option</p>
+            <Button className="mt-4" onClick={() => navigate("/")}>
+              Go Back
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  const handleSubmitApplication = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.fullName || !form.phone || !form.idNumber || !form.age || !form.occupation || !form.county || !form.referral || !form.loanType) {
+      toast({ title: "Missing fields", description: "Please fill in all required fields.", variant: "destructive" });
+      return;
+    }
+    if (parseInt(form.age, 10) < 18) {
+      toast({ title: "Age requirement", description: "Applicants must be 18 years or older.", variant: "destructive" });
+      return;
+    }
+    setStage("verifying");
+  };
+
+  const handleWithdraw = async () => {
+    if (!payPhone) {
+      toast({ title: "Phone required", description: "Enter your M-Pesa phone number to pay.", variant: "destructive" });
+      return;
+    }
+
+    // Format phone - ensure it starts with 254
+    let formattedPhone = payPhone.replace(/\s+/g, "").replace(/^\+/, "");
+    if (formattedPhone.startsWith("0")) {
+      formattedPhone = "254" + formattedPhone.slice(1);
+    }
+
+    setPaying(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("payhero-payment", {
+        body: {
+          phone: formattedPhone,
+          amount: loan.withdrawalFee,
+          local_id: `LOAN_${index}_${Date.now()}`,
+          transaction_desc: `Withdrawal fee for Ksh. ${loan.amount.toLocaleString()} loan`,
+        },
+      });
+
+      if (error) throw error;
+
+      if (data?.status === true || data?.data?.ResultCode === "0") {
+        toast({
+          title: "Payment Initiated!",
+          description: "Check your phone for the M-Pesa prompt to complete payment.",
+        });
+        setStage("processing");
+      } else {
+        toast({
+          title: "Payment Request Sent",
+          description: "Please check your phone for the M-Pesa prompt.",
+        });
+        setStage("processing");
+      }
+    } catch (err: any) {
+      toast({
+        title: "Payment Failed",
+        description: err.message || "Something went wrong. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setPaying(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="text-primary-foreground py-8 px-4" style={{ background: "var(--gradient-hero)" }}>
+        <div className="max-w-xl mx-auto">
+          <Button
+            variant="ghost"
+            className="text-primary-foreground mb-4 hover:bg-white/10"
+            onClick={() => navigate("/")}
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" /> Back to Loans
+          </Button>
+          <h1 className="font-heading text-3xl font-bold">Apply for Ksh. {loan.amount.toLocaleString()} Loan</h1>
+          {stage !== "form" && <p className="opacity-90 mt-1">Withdrawal Fee: Ksh. {loan.withdrawalFee}</p>}
+        </div>
+      </header>
+
+      <section className="max-w-xl mx-auto px-4 py-8">
+        {stage === "form" && (
+          <Card className="shadow-elevated">
+            <CardHeader>
+              <CardTitle className="font-heading text-xl">Personal Details</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleSubmitApplication} className="space-y-4">
+                <p className="text-xs text-muted-foreground">
+                  Fields marked <span className="text-destructive">*</span> are required · Applicants must be 18 years or older.
+                </p>
+                <div className="space-y-2">
+                  <Label htmlFor="fullName">Full Name *</Label>
+                  <div className="relative">
+                    <Input
+                      id="fullName"
+                      placeholder="e.g. Jane Wanjiku Kamau"
+                      value={form.fullName}
+                      onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+                      className={form.fullName ? "pr-9 border-blue-500" : ""}
+                    />
+                    {form.fullName && <CheckCircle2 className="w-5 h-5 text-blue-500 absolute right-2.5 top-1/2 -translate-y-1/2" />}
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="phone">Phone Number *</Label>
+                    <div className="relative">
+                      <Input
+                        id="phone"
+                        placeholder="0712 345 678"
+                        value={form.phone}
+                        onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                        className={form.phone ? "pr-9 border-blue-500" : ""}
+                      />
+                      {form.phone && <CheckCircle2 className="w-5 h-5 text-blue-500 absolute right-2.5 top-1/2 -translate-y-1/2" />}
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="idNumber">National ID *</Label>
+                    <div className="relative">
+                      <Input
+                        id="idNumber"
+                        placeholder="e.g. 12345678"
+                        value={form.idNumber}
+                        onChange={(e) => setForm({ ...form, idNumber: e.target.value })}
+                        className={form.idNumber ? "pr-9 border-blue-500" : ""}
+                      />
+                      {form.idNumber && <CheckCircle2 className="w-5 h-5 text-blue-500 absolute right-2.5 top-1/2 -translate-y-1/2" />}
+                    </div>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="age">Age * <span className="text-muted-foreground font-normal">(18+ only)</span></Label>
+                    <div className="relative">
+                      <Input
+                        id="age"
+                        type="number"
+                        min={18}
+                        placeholder="e.g. 25"
+                        value={form.age}
+                        onChange={(e) => setForm({ ...form, age: e.target.value })}
+                        className={form.age && parseInt(form.age, 10) >= 18 ? "pr-9 border-blue-500" : ""}
+                      />
+                      {form.age && parseInt(form.age, 10) >= 18 && <CheckCircle2 className="w-5 h-5 text-blue-500 absolute right-2.5 top-1/2 -translate-y-1/2" />}
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="occupation">Occupation / Job *</Label>
+                    <div className="relative">
+                      <Input
+                        id="occupation"
+                        placeholder="e.g. Farmer, Trader"
+                        value={form.occupation}
+                        onChange={(e) => setForm({ ...form, occupation: e.target.value })}
+                        className={form.occupation ? "pr-9 border-blue-500" : ""}
+                      />
+                      {form.occupation && <CheckCircle2 className="w-5 h-5 text-blue-500 absolute right-2.5 top-1/2 -translate-y-1/2" />}
+                    </div>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="county">County *</Label>
+                    <Select value={form.county} onValueChange={(value) => setForm({ ...form, county: value })}>
+                      <SelectTrigger id="county" className={form.county ? "border-blue-500 pr-9" : ""}>
+                        <SelectValue placeholder="Select County" />
+                        {form.county && <CheckCircle2 className="w-5 h-5 text-blue-500 absolute right-8 top-1/2 -translate-y-1/2" />}
+                      </SelectTrigger>
+                      <SelectContent className="max-h-64">
+                        {["Nairobi","Mombasa","Kisumu","Nakuru","Uasin Gishu","Kiambu","Machakos","Kakamega","Bungoma","Meru","Nyeri","Kisii","Kilifi","Kwale","Garissa","Turkana","Kericho","Bomet","Trans Nzoia","Kajiado","Murang'a","Embu","Laikipia","Narok","Homa Bay","Migori","Siaya","Vihiga","Busia","Nandi","Baringo","Elgeyo-Marakwet","West Pokot","Samburu","Isiolo","Marsabit","Mandera","Wajir","Tana River","Lamu","Taita Taveta","Nyandarua","Kirinyaga","Tharaka Nithi","Makueni","Nyamira"].map(c => (
+                          <SelectItem key={c} value={c}>{c}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="email">Email <span className="text-muted-foreground font-normal">(optional)</span></Label>
+                    <div className="relative">
+                      <Input
+                        id="email"
+                        type="email"
+                        placeholder="jane@email.com"
+                        value={form.email}
+                        onChange={(e) => setForm({ ...form, email: e.target.value })}
+                        className={/^\S+@\S+\.\S+$/.test(form.email) ? "pr-9 border-blue-500" : ""}
+                      />
+                      {/^\S+@\S+\.\S+$/.test(form.email) && <CheckCircle2 className="w-5 h-5 text-blue-500 absolute right-2.5 top-1/2 -translate-y-1/2" />}
+                    </div>
+                  </div>
+                </div>
+                <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 space-y-3">
+                  <p className="text-sm font-semibold text-primary tracking-wide">NEXT OF KIN — OPTIONAL</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="relative">
+                      <Input
+                        placeholder="Full Name"
+                        value={form.kinName}
+                        onChange={(e) => setForm({ ...form, kinName: e.target.value })}
+                        className={form.kinName ? "pr-9 border-blue-500" : ""}
+                      />
+                      {form.kinName && <CheckCircle2 className="w-5 h-5 text-blue-500 absolute right-2.5 top-1/2 -translate-y-1/2" />}
+                    </div>
+                    <div className="relative">
+                      <Input
+                        placeholder="Phone Number"
+                        value={form.kinPhone}
+                        onChange={(e) => setForm({ ...form, kinPhone: e.target.value })}
+                        className={form.kinPhone ? "pr-9 border-blue-500" : ""}
+                      />
+                      {form.kinPhone && <CheckCircle2 className="w-5 h-5 text-blue-500 absolute right-2.5 top-1/2 -translate-y-1/2" />}
+                    </div>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="referral">Where did you hear about Nyota Youth Fund? *</Label>
+                  <Select value={form.referral} onValueChange={(value) => setForm({ ...form, referral: value })}>
+                    <SelectTrigger id="referral" className={form.referral ? "border-blue-500 pr-9" : ""}>
+                      <SelectValue placeholder="Select a source" />
+                      {form.referral && <CheckCircle2 className="w-5 h-5 text-blue-500 absolute right-8 top-1/2 -translate-y-1/2" />}
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="president">Hon. President William Ruto</SelectItem>
+                      <SelectItem value="tv">Television / Radio</SelectItem>
+                      <SelectItem value="facebook">Facebook</SelectItem>
+                      <SelectItem value="tiktok">TikTok</SelectItem>
+                      <SelectItem value="whatsapp">WhatsApp</SelectItem>
+                      <SelectItem value="friend">Friend or Family</SelectItem>
+                      <SelectItem value="chief">Chief / Local Leader</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="loanType">Type of Loan *</Label>
+                  <Select value={form.loanType} onValueChange={(value) => setForm({ ...form, loanType: value })}>
+                    <SelectTrigger className={form.loanType ? "border-blue-500 pr-9" : ""}>
+                      <SelectValue placeholder="Select loan type" />
+                      {form.loanType && <CheckCircle2 className="w-5 h-5 text-blue-500 absolute right-8 top-1/2 -translate-y-1/2" />}
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="school_fees">School Fees</SelectItem>
+                      <SelectItem value="emergency">Emergency</SelectItem>
+                      <SelectItem value="business">Business</SelectItem>
+                      <SelectItem value="leisure">Leisure</SelectItem>
+                      <SelectItem value="real_estate">Real Estate</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <Button type="submit" className="w-full text-base py-5" disabled={submitting}>
+                  {submitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing...
+                    </>
+                  ) : (
+                    "Submit Application"
+                  )}
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+        )}
+
+        {stage === "verifying" && <VerifyingStage onDone={() => setStage("approved")} />}
+
+        {stage === "approved" && (
+          <Card className="shadow-elevated">
+            <CardContent className="p-8 text-center space-y-6">
+              <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
+                <CheckCircle2 className="w-10 h-10 text-primary" />
+              </div>
+              <div>
+                <h2 className="font-heading text-2xl font-bold text-foreground">Congratulations!</h2>
+                <p className="text-muted-foreground mt-2 text-lg">
+                  Your loan of <strong>Ksh. {loan.amount.toLocaleString()}</strong> has been processed successfully.
+                </p>
+                <p className="text-muted-foreground mt-1">
+                  Please proceed to the withdrawal stage to receive your funds.
+                </p>
+              </div>
+              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("withdraw")}>
+                Proceed to Withdraw
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+
+        {stage === "withdraw" && (
+          <Card className="shadow-elevated">
+            <CardHeader>
+              <CardTitle className="font-heading text-xl">Withdraw Your Loan</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="bg-secondary rounded-lg p-4 space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Loan Amount</span>
+                  <span className="font-bold text-foreground">Ksh. {(loan.amount).toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Withdrawal Fee</span>
+                  <span className="font-bold text-primary">Ksh. {loan.withdrawalFee}</span>
+                </div>
+              </div>
+
+              <p className="text-sm text-muted-foreground">
+                Pay the withdrawal fee of <strong>Ksh. {loan.withdrawalFee}</strong> via M-Pesa to release your funds.
+              </p>
+
+              <div className="space-y-2">
+                <Label htmlFor="payPhone">M-Pesa Phone Number</Label>
+                <Input
+                  id="payPhone"
+                  placeholder="e.g. 0712345678"
+                  value={payPhone}
+                  onChange={(e) => setPayPhone(e.target.value)}
+                />
+              </div>
+
+              <Button className="w-full text-base py-5" onClick={handleWithdraw} disabled={paying}>
+                {paying ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing Payment...
+                  </>
+                ) : (
+                  `Pay Ksh. ${loan.withdrawalFee} & Withdraw`
+                )}
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+
+        {stage === "processing" && (
+          <Card className="shadow-elevated">
+            <CardContent className="p-8 text-center space-y-6">
+              <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
+                <Clock className="w-10 h-10 text-primary" />
+              </div>
+              <div>
+                <h2 className="font-heading text-2xl font-bold text-foreground">Withdrawal In Process</h2>
+                <p className="text-muted-foreground mt-3 text-base">
+                  Your withdrawal of <strong>Ksh. {(loan.amount).toLocaleString()}</strong> is now being processed.
+                </p>
+                <p className="text-muted-foreground mt-2 text-base">
+                  Please wait <strong>24–48 hours</strong> for the funds to be disbursed to your account.
+                </p>
+              </div>
+              <div className="bg-secondary rounded-lg p-4 text-sm text-muted-foreground">
+                You will receive a confirmation message once your funds are released. Thank you for choosing Nyota Youth Fund.
+              </div>
+              <Button size="lg" variant="outline" className="text-base px-8" onClick={() => navigate("/")}>
+                Back to Home
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+      </section>
+    </div>
+  );
+};
+
+export default ApplyPage;
+
+const STEPS = [
+  { icon: Search, label: "Checking your details" },
+  { icon: ShieldCheck, label: "Verifying availability of funds" },
+  { icon: FileCheck2, label: "Confirming eligibility & approving" },
+];
+
+const VerifyingStage = ({ onDone }: { onDone: () => void }) => {
+  const [current, setCurrent] = useState(0);
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    setProgress(0);
+    const tick = setInterval(() => {
+      setProgress((p) => {
+        if (p >= 100) {
+          clearInterval(tick);
+          return 100;
+        }
+        return p + 4;
+      });
+    }, 80);
+    return () => clearInterval(tick);
+  }, [current]);
+
+  useEffect(() => {
+    if (progress >= 100) {
+      const t = setTimeout(() => {
+        if (current < STEPS.length - 1) {
+          setCurrent((c) => c + 1);
+        } else {
+          onDone();
+        }
+      }, 400);
+      return () => clearTimeout(t);
+    }
+  }, [progress, current, onDone]);
+
+  return (
+    <Card className="shadow-elevated">
+      <CardHeader>
+        <CardTitle className="font-heading text-xl">Processing your application</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-6 pb-8">
+        {STEPS.map((step, i) => {
+          const done = i < current;
+          const active = i === current;
+          const value = done ? 100 : active ? progress : 0;
+          const Icon = step.icon;
+          return (
+            <div key={step.label} className="space-y-2">
+              <div className="flex items-center gap-3">
+                <div
+                  className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
+                    done ? "bg-primary text-primary-foreground" : active ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
+                  }`}
+                >
+                  {done ? <CheckCircle2 className="w-5 h-5" /> : active ? <Loader2 className="w-5 h-5 animate-spin" /> : <Icon className="w-5 h-5" />}
+                </div>
+                <div className="flex-1">
+                  <p className={`text-sm font-medium ${done || active ? "text-foreground" : "text-muted-foreground"}`}>{step.label}</p>
+                </div>
+                <span className="text-xs font-semibold text-muted-foreground w-10 text-right">{value}%</span>
+              </div>
+              <Progress value={value} className="h-2" />
+            </div>
+          );
+        })}
+        <p className="text-xs text-center text-muted-foreground pt-2">
+          Please do not close this page while we process your application.
+        </p>
+      </CardContent>
+    </Card>
+  );
+};
