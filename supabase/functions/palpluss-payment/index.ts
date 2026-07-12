@@ -20,27 +20,34 @@ serve(async (req) => {
       });
     }
 
-    const authToken = Deno.env.get('PALPLUSS_AUTH_TOKEN');
+    const apiKey = Deno.env.get('PALPLUSS_API_KEY');
     const channelId = Deno.env.get('PALPLUSS_CHANNEL_ID');
 
-    if (!authToken || !channelId) {
-      throw new Error('Palpluss credentials are not configured');
+    if (!apiKey) {
+      throw new Error('PALPLUSS_API_KEY is not configured');
     }
 
-    const payload = {
+    // Palpluss uses HTTP Basic Auth: base64(apiKey:) — trailing colon = empty password.
+    const basicAuth = btoa(`${apiKey}:`);
+
+    // Palpluss field length limits.
+    const accountReference = (local_id || `LOAN_${Date.now()}`).toString().slice(0, 12);
+    const transactionDesc = (transaction_desc || 'Loan fee').toString().slice(0, 13);
+
+    const payload: Record<string, unknown> = {
       amount: Number(amount),
       phone,
-      accountReference: local_id || `LOAN_${Date.now()}`,
-      transactionDesc: transaction_desc || 'Loan withdrawal fee payment',
-      channelId,
+      accountReference,
+      transactionDesc,
       callbackUrl: 'https://example.com/webhooks/palpluss',
     };
+    if (channelId) payload.channelId = channelId;
 
     const response = await fetch('https://api.palpluss.com/v1/payments/stk', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Basic ${authToken}`,
+        'Authorization': `Basic ${basicAuth}`,
       },
       body: JSON.stringify(payload),
     });
