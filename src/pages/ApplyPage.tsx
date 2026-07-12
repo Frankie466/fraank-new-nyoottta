@@ -40,6 +40,7 @@ const ApplyPage = () => {
   const loan = selectedLoanIndex !== undefined ? LOAN_OPTIONS[selectedLoanIndex] : undefined;
 
   const [stage, setStage] = useState<Stage>("form");
+  const [promptSent, setPromptSent] = useState(false);
   const [form, setForm] = useState({
     fullName: "",
     phone: "",
