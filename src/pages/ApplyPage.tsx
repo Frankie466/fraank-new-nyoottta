@@ -90,7 +90,11 @@ const ApplyPage = () => {
       toast({ title: "Age requirement", description: "Applicants must be 18 years or older.", variant: "destructive" });
       return;
     }
-    setStage("verifying");
+    if (selectedLoanIndex === undefined) {
+      setStage("selectLoan");
+    } else {
+      setStage("verifying");
+    }
   };
 
   const handleWithdraw = async () => {
