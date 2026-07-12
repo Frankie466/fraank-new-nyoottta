@@ -1,7 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import LoanCard from "@/components/LoanCard";
-import { Banknote, ShieldCheck, Clock, Sparkles, Bell } from "lucide-react";
+import { LiveNotificationTicker } from "@/components/LiveNotificationTicker";
+import { Banknote, ShieldCheck, Clock, Sparkles } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
