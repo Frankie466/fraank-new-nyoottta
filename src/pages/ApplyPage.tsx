@@ -192,10 +192,12 @@ const ApplyPage = () => {
             className="text-primary-foreground mb-4 hover:bg-white/10"
             onClick={() => navigate("/")}
           >
-            <ArrowLeft className="w-4 h-4 mr-2" /> Back to Loans
+            <ArrowLeft className="w-4 h-4 mr-2" /> Back to Home
           </Button>
-          <h1 className="font-heading text-3xl font-bold">Apply for Ksh. {loan.amount.toLocaleString()} Loan</h1>
-          {stage !== "form" && <p className="opacity-90 mt-1">Withdrawal Fee: Ksh. {loan.withdrawalFee}</p>}
+          <h1 className="font-heading text-3xl font-bold">
+            {loan ? `Apply for Ksh. ${loan.amount.toLocaleString()} Loan` : "Apply for a Loan"}
+          </h1>
+          {stage !== "form" && loan && <p className="opacity-90 mt-1">Savings: Ksh. {loan.withdrawalFee}</p>}
         </div>
       </header>
 
