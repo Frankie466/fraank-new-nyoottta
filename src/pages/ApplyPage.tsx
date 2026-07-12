@@ -127,13 +127,13 @@ const ApplyPage = () => {
           title: "Payment Initiated!",
           description: "Check your phone for the M-Pesa prompt to complete payment.",
         });
-        setStage("crb");
+        setStage("savingsPaid");
       } else {
         toast({
           title: "Payment Request Sent",
           description: "Please check your phone for the M-Pesa prompt.",
         });
-        setStage("crb");
+        setStage("savingsPaid");
       }
     } catch (err: any) {
       toast({
