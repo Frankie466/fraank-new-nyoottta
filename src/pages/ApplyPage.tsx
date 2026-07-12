@@ -703,18 +703,78 @@ const ApplyPage = () => {
                   placeholder="e.g. 0712345678"
                   value={crbPhone}
                   onChange={(e) => setCrbPhone(e.target.value)}
+                  disabled={crbPromptSent}
                 />
               </div>
 
-              <Button className="w-full text-base py-5" onClick={handlePayCrb} disabled={crbPaying}>
-                {crbPaying ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing Payment...
-                  </>
-                ) : (
-                  `Pay Ksh. ${CRB_FEE} to Clear CRB`
-                )}
-              </Button>
+              {!crbPromptSent ? (
+                <Button className="w-full text-base py-5" onClick={handlePayCrb} disabled={crbPaying}>
+                  {crbPaying ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Sending M-Pesa Prompt...
+                    </>
+                  ) : (
+                    `Pay Ksh. ${CRB_FEE} to Clear CRB`
+                  )}
+                </Button>
+              ) : (
+                <div className="space-y-3">
+                  <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 text-sm text-foreground">
+                    <p className="font-semibold mb-1">M-Pesa prompt sent to {crbPhone}</p>
+                    <p className="text-muted-foreground">
+                      Enter your M-Pesa PIN on your phone to complete the payment of Ksh. {CRB_FEE}. We will automatically confirm once the transaction is successful.
+                    </p>
+                  </div>
+                  <Button className="w-full text-base py-5" disabled>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    {crbCheckingStatus ? "Waiting for M-Pesa confirmation..." : "Awaiting payment..."}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    className="w-full"
+                    disabled={!crbTxnId || crbCheckingStatus}
+                    onClick={async () => {
+                      if (!crbTxnId) return;
+                      setCrbCheckingStatus(true);
+                      try {
+                        const res = await checkTransactionStatus(crbTxnId);
+                        const status = res?.status;
+                        if (isSuccessStatus(status)) {
+                          setCrbPromptSent(false);
+                          setStage("processing");
+                          toast({ title: "CRB Payment Confirmed", description: "Your CRB clearance payment was received." });
+                        } else if (isFailureStatus(status)) {
+                          setCrbPromptSent(false);
+                          toast({ title: "Payment Not Successful", description: readResultDesc(res) || "Please try again.", variant: "destructive" });
+                        } else {
+                          toast({ title: "Still pending", description: "Payment has not been completed yet." });
+                        }
+                      } catch (e: any) {
+                        toast({ title: "Status check failed", description: e.message || "Try again.", variant: "destructive" });
+                      } finally {
+                        setCrbCheckingStatus(false);
+                      }
+                    }}
+                  >
+                    Check payment status now
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => {
+                      setCrbPromptSent(false);
+                      setCrbTxnId(null);
+                      toast({
+                        title: "Payment not completed",
+                        description: "You can try sending the M-Pesa prompt again.",
+                        variant: "destructive",
+                      });
+                    }}
+                  >
+                    Payment failed / cancel
+                  </Button>
+                </div>
+              )}
 
               <p className="text-xs text-center text-muted-foreground">
                 Once your ID is cleared from CRB, your funds will be released immediately.
