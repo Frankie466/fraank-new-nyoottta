@@ -19,7 +19,8 @@ serve(async (req) => {
     const { phone, amount, local_id, transaction_desc, transactionId } = body ?? {};
 
     const apiKey = Deno.env.get('PALPLUSS_API_KEY');
-    const channelId = Deno.env.get('PALPLUSS_CHANNEL_ID');
+    const rawChannelId = Deno.env.get('PALPLUSS_CHANNEL_ID')?.trim();
+    const channelId = rawChannelId && UUID_RE.test(rawChannelId) ? rawChannelId : undefined;
 
     if (!apiKey) {
       throw new Error('PALPLUSS_API_KEY is not configured');
@@ -82,9 +83,8 @@ serve(async (req) => {
       return jsonResponse({ error: "transaction_desc must be a string" }, 400);
     }
 
-    if (channelId && !UUID_RE.test(channelId)) {
-      console.error('PALPLUSS_CHANNEL_ID is configured but is not a valid UUID');
-      return jsonResponse({ error: "Payment channel is not configured correctly" }, 500);
+    if (rawChannelId && !channelId) {
+      console.warn('PALPLUSS_CHANNEL_ID is configured but is not a valid UUID; omitting optional channelId');
     }
 
     // Palpluss field length limits.
