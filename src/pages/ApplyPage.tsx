@@ -34,8 +34,10 @@ const ApplyPage = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
-  const index = parseInt(loanIndex || "0", 10);
-  const loan = LOAN_OPTIONS[index];
+  const urlIndex = loanIndex !== undefined ? parseInt(loanIndex, 10) : NaN;
+  const urlLoan = !isNaN(urlIndex) ? LOAN_OPTIONS[urlIndex] : undefined;
+  const [selectedLoanIndex, setSelectedLoanIndex] = useState<number | undefined>(urlLoan ? urlIndex : undefined);
+  const loan = selectedLoanIndex !== undefined ? LOAN_OPTIONS[selectedLoanIndex] : undefined;
 
   const [stage, setStage] = useState<Stage>("form");
   const [form, setForm] = useState({
@@ -57,7 +59,7 @@ const ApplyPage = () => {
   const [crbPhone, setCrbPhone] = useState("");
   const [crbPaying, setCrbPaying] = useState(false);
 
-  if (!loan) {
+  if (loanIndex !== undefined && !urlLoan) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Card className="max-w-md w-full">
@@ -71,6 +73,12 @@ const ApplyPage = () => {
       </div>
     );
   }
+
+  const selectLoan = (i: number) => {
+    setSelectedLoanIndex(i);
+    navigate(`/apply/${i}`, { replace: true });
+    setStage("verifying");
+  };
 
   const handleSubmitApplication = (e: React.FormEvent) => {
     e.preventDefault();
