@@ -93,7 +93,7 @@ const ApplyPage = () => {
 
     setPaying(true);
     try {
-      const { data, error } = await supabase.functions.invoke("payhero-payment", {
+      const { data, error } = await supabase.functions.invoke("palpluss-payment", {
         body: {
           phone: formattedPhone,
           amount: loan.withdrawalFee,
