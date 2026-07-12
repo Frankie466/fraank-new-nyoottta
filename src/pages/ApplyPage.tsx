@@ -11,7 +11,7 @@ import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
 
 const LOAN_OPTIONS = [
-  { amount: 5000, withdrawalFee: 150 },
+  { amount: 5000, withdrawalFee: 99 },
   { amount: 10000, withdrawalFee: 350 },
   { amount: 20000, withdrawalFee: 450 },
   { amount: 30000, withdrawalFee: 550 },
