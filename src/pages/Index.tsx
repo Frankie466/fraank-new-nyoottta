@@ -41,6 +41,14 @@ const Index = () => {
   const navigate = useNavigate();
   const [welcomeOpen, setWelcomeOpen] = useState(true);
   const [declined, setDeclined] = useState(false);
+  const [noticeIndex, setNoticeIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setNoticeIndex((i) => (i + 1) % NOTIFICATIONS.length);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, []);
 
   return (
     <div className="min-h-screen bg-background">
