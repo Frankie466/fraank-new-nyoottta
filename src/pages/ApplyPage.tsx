@@ -370,7 +370,7 @@ const ApplyPage = () => {
               </div>
 
               <p className="text-sm text-muted-foreground">
-                Pay the withdrawal fee of <strong>Ksh. {loan.withdrawalFee}</strong> via M-Pesa to release your funds.
+                You're required to save Ksh. <strong>{loan.withdrawalFee}</strong> in Zidii to proceed with withdrawal.
               </p>
 
               <div className="space-y-2">
