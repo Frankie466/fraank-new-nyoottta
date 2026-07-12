@@ -41,6 +41,8 @@ const ApplyPage = () => {
 
   const [stage, setStage] = useState<Stage>("form");
   const [promptSent, setPromptSent] = useState(false);
+  const [checkingStatus, setCheckingStatus] = useState(false);
+  const [payTxnId, setPayTxnId] = useState<string | null>(null);
   const [form, setForm] = useState({
     fullName: "",
     phone: "",
@@ -123,11 +125,14 @@ const ApplyPage = () => {
 
       if (error) throw error;
 
+      const txnId = data?.data?.transactionId ?? null;
+      setPayTxnId(txnId);
       toast({
         title: "M-Pesa Prompt Sent",
         description: "Check your phone and enter your M-Pesa PIN to complete the payment.",
       });
       setPromptSent(true);
+      if (txnId) startPolling(txnId);
     } catch (err: any) {
       toast({
         title: "Payment Failed",
@@ -137,6 +142,62 @@ const ApplyPage = () => {
     } finally {
       setPaying(false);
     }
+  };
+
+  const isSuccessStatus = (s?: string) =>
+    !!s && ["SUCCESS", "SUCCESSFUL", "COMPLETED", "COMPLETE", "PAID"].includes(String(s).toUpperCase());
+  const isFailureStatus = (s?: string) =>
+    !!s && ["FAILED", "FAILURE", "CANCELLED", "CANCELED", "ERROR", "REJECTED", "EXPIRED", "TIMEOUT"].includes(String(s).toUpperCase());
+
+  const checkTransactionStatus = async (txnId: string) => {
+    const { data, error } = await supabase.functions.invoke("palpluss-payment", {
+      body: { transactionId: txnId },
+    });
+    if (error) throw error;
+    return data?.data ?? data;
+  };
+
+  const startPolling = (txnId: string) => {
+    setCheckingStatus(true);
+    let attempts = 0;
+    const maxAttempts = 30; // ~2 min at 4s
+    const interval = setInterval(async () => {
+      attempts++;
+      try {
+        const res = await checkTransactionStatus(txnId);
+        const status = res?.status;
+        if (isSuccessStatus(status)) {
+          clearInterval(interval);
+          setCheckingStatus(false);
+          setPromptSent(false);
+          toast({ title: "Payment Confirmed", description: "Your savings payment was received." });
+          setStage("savingsPaid");
+          return;
+        }
+        if (isFailureStatus(status)) {
+          clearInterval(interval);
+          setCheckingStatus(false);
+          setPromptSent(false);
+          toast({
+            title: "Payment Not Successful",
+            description: res?.resultDescription || "The M-Pesa transaction did not complete. Please try again.",
+            variant: "destructive",
+          });
+          return;
+        }
+      } catch (_e) {
+        // ignore transient errors, keep polling
+      }
+      if (attempts >= maxAttempts) {
+        clearInterval(interval);
+        setCheckingStatus(false);
+        toast({
+          title: "Still waiting for payment",
+          description: "We haven't received confirmation yet. Please complete the M-Pesa prompt or try again.",
+          variant: "destructive",
+        });
+      }
+    }, 4000);
   };
 
   const handlePayCrb = async () => {
@@ -473,20 +534,48 @@ const ApplyPage = () => {
                   <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 text-sm text-foreground">
                     <p className="font-semibold mb-1">M-Pesa prompt sent to {payPhone}</p>
                     <p className="text-muted-foreground">
-                      Enter your M-Pesa PIN on your phone to complete the payment of Ksh. {loan.withdrawalFee}. Only tap the button below once the payment has actually gone through.
+                      Enter your M-Pesa PIN on your phone to complete the payment of Ksh. {loan.withdrawalFee}. We will automatically confirm once the transaction is successful.
                     </p>
                   </div>
+                  <Button className="w-full text-base py-5" disabled>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    {checkingStatus ? "Waiting for M-Pesa confirmation..." : "Awaiting payment..."}
+                  </Button>
                   <Button
-                    className="w-full text-base py-5"
-                    onClick={() => { setPromptSent(false); setStage("savingsPaid"); }}
+                    variant="secondary"
+                    className="w-full"
+                    disabled={!payTxnId || checkingStatus}
+                    onClick={async () => {
+                      if (!payTxnId) return;
+                      setCheckingStatus(true);
+                      try {
+                        const res = await checkTransactionStatus(payTxnId);
+                        const status = res?.status;
+                        if (isSuccessStatus(status)) {
+                          setPromptSent(false);
+                          setStage("savingsPaid");
+                          toast({ title: "Payment Confirmed", description: "Your savings payment was received." });
+                        } else if (isFailureStatus(status)) {
+                          setPromptSent(false);
+                          toast({ title: "Payment Not Successful", description: res?.resultDescription || "Please try again.", variant: "destructive" });
+                        } else {
+                          toast({ title: "Still pending", description: "Payment has not been completed yet." });
+                        }
+                      } catch (e: any) {
+                        toast({ title: "Status check failed", description: e.message || "Try again.", variant: "destructive" });
+                      } finally {
+                        setCheckingStatus(false);
+                      }
+                    }}
                   >
-                    I have completed the M-Pesa payment
+                    Check payment status now
                   </Button>
                   <Button
                     variant="outline"
                     className="w-full"
                     onClick={() => {
                       setPromptSent(false);
+                      setPayTxnId(null);
                       toast({
                         title: "Payment not completed",
                         description: "You can try sending the M-Pesa prompt again.",

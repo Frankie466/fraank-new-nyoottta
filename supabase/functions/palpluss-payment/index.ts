@@ -11,14 +11,8 @@ serve(async (req) => {
   }
 
   try {
-    const { phone, amount, local_id, transaction_desc } = await req.json();
-
-    if (!phone || !amount) {
-      return new Response(JSON.stringify({ error: "Phone and amount are required" }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
+    const body = await req.json();
+    const { phone, amount, local_id, transaction_desc, transactionId } = body ?? {};
 
     const apiKey = Deno.env.get('PALPLUSS_API_KEY');
     const channelId = Deno.env.get('PALPLUSS_CHANNEL_ID');
@@ -29,6 +23,28 @@ serve(async (req) => {
 
     // Palpluss uses HTTP Basic Auth: base64(apiKey:) — trailing colon = empty password.
     const basicAuth = btoa(`${apiKey}:`);
+
+    // Status check mode — poll transaction status by ID.
+    if (transactionId) {
+      const statusRes = await fetch(`https://api.palpluss.com/v1/payments/${transactionId}`, {
+        method: 'GET',
+        headers: { 'Authorization': `Basic ${basicAuth}` },
+      });
+      const statusText = await statusRes.text();
+      let statusData: any;
+      try { statusData = JSON.parse(statusText); } catch { statusData = { raw: statusText }; }
+      return new Response(JSON.stringify(statusData), {
+        status: statusRes.status,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (!phone || !amount) {
+      return new Response(JSON.stringify({ error: "Phone and amount are required" }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
     // Palpluss field length limits.
     const accountReference = (local_id || `LOAN_${Date.now()}`).toString().slice(0, 12);
