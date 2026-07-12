@@ -85,6 +85,21 @@ const Index = () => {
         </DialogContent>
       </Dialog>
 
+      {/* Live notification ticker */}
+      <div className="bg-secondary border-b border-border py-2 px-4">
+        <div className="max-w-5xl mx-auto flex items-center justify-center gap-2 text-sm text-muted-foreground">
+          <Bell className="w-4 h-4 text-primary shrink-0" />
+          <span className="truncate">
+            <strong className="text-foreground font-medium">{NOTIFICATIONS[noticeIndex].name}</strong>{" "}
+            just received{" "}
+            <strong className="text-foreground font-medium">
+              Ksh. {NOTIFICATIONS[noticeIndex].amount.toLocaleString()}
+            </strong>{" "}
+            — {NOTIFICATIONS[noticeIndex].time}
+          </span>
+        </div>
+      </div>
+
       {/* Hero */}
       <header
         className="text-primary-foreground py-16 px-4"
