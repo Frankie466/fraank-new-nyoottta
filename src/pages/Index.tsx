@@ -35,7 +35,7 @@ const Index = () => {
           </DialogHeader>
           {!declined && (
             <DialogFooter className="flex-col sm:flex-col gap-2 sm:space-x-0">
-              <Button className="w-full" onClick={() => setWelcomeOpen(false)}>
+              <Button className="w-full" onClick={() => navigate("/apply")}>
                 Yes, I'm Ready
               </Button>
               <Button variant="outline" className="w-full" onClick={() => setDeclined(true)}>
