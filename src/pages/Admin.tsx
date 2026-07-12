@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,6 +12,7 @@ const Admin = () => {
   const { toast } = useToast();
   const [phone, setPhone] = useState("");
   const [amount, setAmount] = useState("");
+  const [provider, setProvider] = useState<"payhero-payment" | "palpluss-payment" | "nestlink-payment">("palpluss-payment");
   const [loading, setLoading] = useState(false);
   const [response, setResponse] = useState<any>(null);
 
@@ -26,7 +28,7 @@ const Admin = () => {
     setLoading(true);
     setResponse(null);
     try {
-      const { data, error } = await supabase.functions.invoke("payhero-payment", {
+      const { data, error } = await supabase.functions.invoke(provider, {
         body: {
           phone: formattedPhone,
           amount: Number(amount),
@@ -53,6 +55,17 @@ const Admin = () => {
             <CardTitle className="font-heading text-2xl">Admin · Payment Test</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label>Payment Provider</Label>
+              <Select value={provider} onValueChange={(v) => setProvider(v as typeof provider)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="palpluss-payment">Palpluss</SelectItem>
+                  <SelectItem value="payhero-payment">PayHero</SelectItem>
+                  <SelectItem value="nestlink-payment">NestLink</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
             <div className="space-y-2">
               <Label htmlFor="phone">Phone Number</Label>
               <Input id="phone" placeholder="0712345678" value={phone} onChange={(e) => setPhone(e.target.value)} />
