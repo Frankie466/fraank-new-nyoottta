@@ -18,6 +18,19 @@ const LOAN_OPTIONS = [
   { amount: 250000, withdrawalFee: 1750 },
 ];
 
+const NOTIFICATIONS = [
+  { name: "David", amount: 5000, time: "3 minutes ago" },
+  { name: "Grace", amount: 10000, time: "5 minutes ago" },
+  { name: "Peter", amount: 20000, time: "7 minutes ago" },
+  { name: "Mary", amount: 30000, time: "12 minutes ago" },
+  { name: "John", amount: 50000, time: "15 minutes ago" },
+  { name: "Lucy", amount: 75000, time: "18 minutes ago" },
+  { name: "Samuel", amount: 100000, time: "21 minutes ago" },
+  { name: "Alice", amount: 150000, time: "24 minutes ago" },
+  { name: "Daniel", amount: 200000, time: "29 minutes ago" },
+  { name: "Joy", amount: 250000, time: "32 minutes ago" },
+];
+
 const features = [
   { icon: Clock, title: "Fast Approval", desc: "Get your loan approved within 24 hours" },
   { icon: ShieldCheck, title: "Secure Process", desc: "Your data is protected with encryption" },
