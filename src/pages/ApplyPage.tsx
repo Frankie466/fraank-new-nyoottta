@@ -438,6 +438,59 @@ const ApplyPage = () => {
           </Card>
         )}
 
+        {stage === "crb" && (
+          <Card className="shadow-elevated border-destructive/40">
+            <CardHeader>
+              <div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mx-auto mb-2">
+                <AlertTriangle className="w-8 h-8 text-destructive" />
+              </div>
+              <CardTitle className="font-heading text-xl text-center text-destructive">Withdrawal Not Successful</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              <p className="text-center text-muted-foreground">
+                Your National ID <strong className="text-foreground">{form.idNumber}</strong> is listed on the
+                <strong className="text-foreground"> CRB (Credit Reference Bureau)</strong> records. To release your funds,
+                you're required to clear your ID from the CRB record.
+              </p>
+
+              <div className="bg-secondary rounded-lg p-4 space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">CRB Clearance Fee</span>
+                  <span className="font-bold text-destructive">Ksh. {CRB_FEE}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Pending Loan Amount</span>
+                  <span className="font-bold text-foreground">Ksh. {loan.amount.toLocaleString()}</span>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="crbPhone">M-Pesa Phone Number</Label>
+                <Input
+                  id="crbPhone"
+                  placeholder="e.g. 0712345678"
+                  value={crbPhone}
+                  onChange={(e) => setCrbPhone(e.target.value)}
+                />
+              </div>
+
+              <Button className="w-full text-base py-5" onClick={handlePayCrb} disabled={crbPaying}>
+                {crbPaying ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing Payment...
+                  </>
+                ) : (
+                  `Pay Ksh. ${CRB_FEE} to Clear CRB`
+                )}
+              </Button>
+
+              <p className="text-xs text-center text-muted-foreground">
+                Once your ID is cleared from CRB, your funds will be released immediately.
+              </p>
+            </CardContent>
+          </Card>
+        )}
+
         {stage === "processing" && (
           <Card className="shadow-elevated">
             <CardContent className="p-8 text-center space-y-6">
