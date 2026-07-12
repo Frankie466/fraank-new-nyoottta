@@ -385,6 +385,30 @@ const ApplyPage = () => {
           </Card>
         )}
 
+        {stage === "selectLoan" && (
+          <Card className="shadow-elevated">
+            <CardHeader>
+              <CardTitle className="font-heading text-xl">Choose Your Loan Amount</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-muted-foreground mb-4">
+                Select the funding amount you would like to apply for.
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                {LOAN_OPTIONS.map((loanOption, i) => (
+                  <LoanCard
+                    key={loanOption.amount}
+                    amount={loanOption.amount}
+                    withdrawalFee={loanOption.withdrawalFee}
+                    selected={selectedLoanIndex === i}
+                    onSelect={() => selectLoan(i)}
+                  />
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {stage === "verifying" && <VerifyingStage onDone={() => setStage("approved")} />}
 
         {stage === "approved" && (
