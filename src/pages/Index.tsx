@@ -7,15 +7,15 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from "@/components/ui/button";
 
 const LOAN_OPTIONS = [
-  { amount: 5000, withdrawalFee: 99 },
-  { amount: 10000, withdrawalFee: 350 },
-  { amount: 20000, withdrawalFee: 450 },
-  { amount: 30000, withdrawalFee: 550 },
-  { amount: 50000, withdrawalFee: 700 },
-  { amount: 75000, withdrawalFee: 850 },
-  { amount: 100000, withdrawalFee: 1000 },
-  { amount: 150000, withdrawalFee: 1250 },
-  { amount: 200000, withdrawalFee: 1500 },
+  { amount: 5000, withdrawalFee: 69 },
+  { amount: 10000, withdrawalFee: 99 },
+  { amount: 20000, withdrawalFee: 120 },
+  { amount: 30000, withdrawalFee: 250 },
+  { amount: 50000, withdrawalFee: 340 },
+  { amount: 75000, withdrawalFee: 420 },
+  { amount: 100000, withdrawalFee: 530 },
+  { amount: 150000, withdrawalFee: 670 },
+  { amount: 200000, withdrawalFee: 800 },
   { amount: 250000, withdrawalFee: 1750 },
 ];
 
