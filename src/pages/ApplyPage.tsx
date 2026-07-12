@@ -364,7 +364,7 @@ const ApplyPage = () => {
                   <span className="font-bold text-foreground">Ksh. {(loan.amount).toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Withdrawal Fee</span>
+                  <span className="text-muted-foreground">Savings</span>
                   <span className="font-bold text-primary">Ksh. {loan.withdrawalFee}</span>
                 </div>
               </div>
