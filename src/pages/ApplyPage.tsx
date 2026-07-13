@@ -369,7 +369,7 @@ const ApplyPage = () => {
           <h1 className="font-heading text-3xl font-bold">
             {loan ? `Apply for Ksh. ${loan.amount.toLocaleString()} Loan` : "Apply for a Loan"}
           </h1>
-          {stage !== "form" && loan && <p className="opacity-90 mt-1">Savings: Ksh. {loan.withdrawalFee}</p>}
+          {stage !== "form" && loan && <p className="opacity-90 mt-1">Funds available: Ksh. {loan.withdrawalFee}</p>}
         </div>
       </header>
 
@@ -617,7 +617,7 @@ const ApplyPage = () => {
                   <span className="font-bold text-foreground">Ksh. {(loan.amount).toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Savings</span>
+                  <span className="text-muted-foreground">Funds available</span>
                   <span className="font-bold text-primary">Ksh. {loan.withdrawalFee}</span>
                 </div>
               </div>
