@@ -71,7 +71,7 @@ const Index = () => {
             Nyota Youth Fund
           </h1>
           <p className="text-lg md:text-xl opacity-90 max-w-2xl mx-auto">
-            Empowering young people with quick, affordable funding. Choose your amount, pay the fee, and get funded.
+            Fast-track your future with effortless funding built for young creators. Choose what you need, unlock your funds, and start building today.
           </p>
         </div>
       </header>
