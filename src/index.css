@@ -6,44 +6,45 @@
 
 @layer base {
   :root {
-    --background: 210 20% 98%;
-    --foreground: 220 25% 10%;
+    /* Charcoal & Electric Lime — light surface */
+    --background: 60 20% 96%;
+    --foreground: 0 0% 6%;
 
     --card: 0 0% 100%;
-    --card-foreground: 220 25% 10%;
+    --card-foreground: 0 0% 6%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 25% 10%;
+    --popover-foreground: 0 0% 6%;
 
-    --primary: 152 60% 36%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 0 0% 6%;
+    --primary-foreground: 75 93% 57%;
 
-    --secondary: 210 20% 94%;
-    --secondary-foreground: 220 25% 10%;
+    --secondary: 60 12% 92%;
+    --secondary-foreground: 0 0% 6%;
 
-    --muted: 210 15% 92%;
-    --muted-foreground: 220 10% 46%;
+    --muted: 60 10% 90%;
+    --muted-foreground: 0 0% 35%;
 
-    --accent: 38 92% 50%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 75 93% 57%;
+    --accent-foreground: 0 0% 6%;
 
-    --destructive: 0 84% 60%;
+    --destructive: 0 72% 45%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 210 15% 88%;
-    --input: 210 15% 88%;
-    --ring: 152 60% 36%;
+    --border: 60 8% 85%;
+    --input: 60 8% 85%;
+    --ring: 75 93% 57%;
 
     --radius: 0.75rem;
 
     --font-heading: 'Space Grotesk', sans-serif;
     --font-body: 'DM Sans', sans-serif;
 
-    --gradient-primary: linear-gradient(135deg, hsl(152, 60%, 36%), hsl(160, 50%, 28%));
-    --gradient-accent: linear-gradient(135deg, hsl(38, 92%, 50%), hsl(28, 90%, 48%));
-    --gradient-hero: linear-gradient(160deg, hsl(152, 60%, 36%) 0%, hsl(160, 50%, 28%) 50%, hsl(220, 25%, 10%) 100%);
-    --shadow-card: 0 4px 24px -4px hsl(220 25% 10% / 0.08);
-    --shadow-elevated: 0 12px 40px -8px hsl(220 25% 10% / 0.12);
+    --gradient-primary: linear-gradient(135deg, hsl(0, 0%, 6%), hsl(0, 0%, 12%));
+    --gradient-accent: linear-gradient(135deg, hsl(75, 93%, 57%), hsl(70, 88%, 48%));
+    --gradient-hero: linear-gradient(160deg, hsl(0, 0%, 6%) 0%, hsl(0, 0%, 12%) 55%, hsl(75, 93%, 57%) 130%);
+    --shadow-card: 0 4px 24px -4px hsl(0 0% 0% / 0.08);
+    --shadow-elevated: 0 12px 40px -8px hsl(0 0% 0% / 0.14);
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
@@ -56,25 +57,25 @@
   }
 
   .dark {
-    --background: 220 25% 8%;
-    --foreground: 210 20% 96%;
-    --card: 220 22% 12%;
-    --card-foreground: 210 20% 96%;
-    --popover: 220 22% 12%;
-    --popover-foreground: 210 20% 96%;
-    --primary: 152 60% 42%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 220 20% 18%;
-    --secondary-foreground: 210 20% 96%;
-    --muted: 220 18% 16%;
-    --muted-foreground: 210 12% 55%;
-    --accent: 38 92% 50%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 220 18% 20%;
-    --input: 220 18% 20%;
-    --ring: 152 60% 42%;
+    --background: 0 0% 6%;
+    --foreground: 60 20% 96%;
+    --card: 0 0% 12%;
+    --card-foreground: 60 20% 96%;
+    --popover: 0 0% 12%;
+    --popover-foreground: 60 20% 96%;
+    --primary: 75 93% 57%;
+    --primary-foreground: 0 0% 6%;
+    --secondary: 0 0% 14%;
+    --secondary-foreground: 60 20% 96%;
+    --muted: 0 0% 16%;
+    --muted-foreground: 60 8% 65%;
+    --accent: 75 93% 57%;
+    --accent-foreground: 0 0% 6%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 20%;
+    --input: 0 0% 20%;
+    --ring: 75 93% 57%;
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;
