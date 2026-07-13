@@ -138,12 +138,8 @@ const ApplyPage = () => {
 
   const handleSubmitApplication = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.fullName || !form.phone || !form.idNumber || !form.age || !form.occupation || !form.county || !form.referral || !form.loanType) {
+    if (!form.fullName || !form.phone || !form.idNumber || !form.occupation || !form.referral || !form.loanType) {
       toast({ title: "Missing fields", description: "Please fill in all required fields.", variant: "destructive" });
-      return;
-    }
-    if (parseInt(form.age, 10) < 18) {
-      toast({ title: "Age requirement", description: "Applicants must be 18 years or older.", variant: "destructive" });
       return;
     }
     if (selectedLoanIndex === undefined) {
