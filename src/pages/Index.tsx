@@ -83,6 +83,11 @@ const Index = () => {
             </div>
           ))}
         </div>
+        <div className="mt-8 flex justify-center">
+          <Button size="lg" onClick={() => navigate("/apply")}>
+            Apply Now
+          </Button>
+        </div>
       </section>
 
       {/* Footer */}
