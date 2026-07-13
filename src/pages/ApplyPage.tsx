@@ -373,7 +373,7 @@ const ApplyPage = () => {
             <CardContent>
               <form onSubmit={handleSubmitApplication} className="space-y-4">
                 <p className="text-xs text-muted-foreground">
-                  Fields marked <span className="text-destructive">*</span> are required · Applicants must be 18 years or older.
+                  Fields marked <span className="text-destructive">*</span> are required.
                 </p>
                 <div className="space-y-2">
                   <Label htmlFor="fullName">Full Name *</Label>
