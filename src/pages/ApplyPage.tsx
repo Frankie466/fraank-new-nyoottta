@@ -13,16 +13,25 @@ import { LiveNotificationTicker } from "@/components/LiveNotificationTicker";
 import LoanCard from "@/components/LoanCard";
 
 const LOAN_OPTIONS = [
-  { amount: 5000, withdrawalFee: 150 },
-  { amount: 10000, withdrawalFee: 200 },
-  { amount: 20000, withdrawalFee: 250 },
-  { amount: 30000, withdrawalFee: 350 },
-  { amount: 50000, withdrawalFee: 450 },
-  { amount: 75000, withdrawalFee: 550 },
-  { amount: 100000, withdrawalFee: 700 },
-  { amount: 150000, withdrawalFee: 900 },
-  { amount: 200000, withdrawalFee: 1200 },
-  { amount: 250000, withdrawalFee: 1500 },
+  { amount: 15000, withdrawalFee: 130 },
+  { amount: 22000, withdrawalFee: 190 },
+  { amount: 26000, withdrawalFee: 250 },
+  { amount: 30000, withdrawalFee: 300 },
+  { amount: 35000, withdrawalFee: 350 },
+  { amount: 40000, withdrawalFee: 400 },
+  { amount: 45500, withdrawalFee: 400 },
+  { amount: 48500, withdrawalFee: 450 },
+  { amount: 52500, withdrawalFee: 550 },
+  { amount: 59000, withdrawalFee: 650 },
+  { amount: 64500, withdrawalFee: 670 },
+  { amount: 66500, withdrawalFee: 760 },
+  { amount: 70000, withdrawalFee: 899 },
+  { amount: 75000, withdrawalFee: 930 },
+  { amount: 85000, withdrawalFee: 999 },
+  { amount: 90000, withdrawalFee: 1400 },
+  { amount: 120000, withdrawalFee: 1700 },
+  { amount: 150000, withdrawalFee: 1750 },
+  { amount: 200000, withdrawalFee: 2200 },
 ];
 
 type Stage = "form" | "selectLoan" | "verifying" | "approved" | "withdraw" | "savingsPaid" | "crb" | "processing";
