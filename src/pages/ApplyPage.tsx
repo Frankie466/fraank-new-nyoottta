@@ -79,12 +79,7 @@ const ApplyPage = () => {
       fullName: "",
       phone: "",
       idNumber: "",
-      age: "",
       occupation: "",
-      county: "",
-      email: "",
-      kinName: "",
-      kinPhone: "",
       referral: "",
       loanType: "",
     };
