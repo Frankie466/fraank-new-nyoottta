@@ -394,7 +394,7 @@ const ApplyPage = () => {
                       onChange={(e) => setForm({ ...form, fullName: e.target.value })}
                       className={form.fullName ? "pr-9 border-blue-500" : ""}
                     />
-                    {form.fullName && <CheckCircle2 className="w-5 h-5 text-blue-500 absolute right-2.5 top-1/2 -translate-y-1/2" />}
+                    {form.fullName && <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />}
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -408,7 +408,7 @@ const ApplyPage = () => {
                         onChange={(e) => setForm({ ...form, phone: e.target.value })}
                         className={form.phone ? "pr-9 border-blue-500" : ""}
                       />
-                      {form.phone && <CheckCircle2 className="w-5 h-5 text-blue-500 absolute right-2.5 top-1/2 -translate-y-1/2" />}
+                      {form.phone && <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />}
                     </div>
                   </div>
                   <div className="space-y-2">
@@ -421,7 +421,7 @@ const ApplyPage = () => {
                         onChange={(e) => setForm({ ...form, idNumber: e.target.value })}
                         className={form.idNumber ? "pr-9 border-blue-500" : ""}
                       />
-                      {form.idNumber && <CheckCircle2 className="w-5 h-5 text-blue-500 absolute right-2.5 top-1/2 -translate-y-1/2" />}
+                      {form.idNumber && <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />}
                     </div>
                   </div>
                 </div>
@@ -438,7 +438,7 @@ const ApplyPage = () => {
                         onChange={(e) => setForm({ ...form, age: e.target.value })}
                         className={form.age && parseInt(form.age, 10) >= 18 ? "pr-9 border-blue-500" : ""}
                       />
-                      {form.age && parseInt(form.age, 10) >= 18 && <CheckCircle2 className="w-5 h-5 text-blue-500 absolute right-2.5 top-1/2 -translate-y-1/2" />}
+                      {form.age && parseInt(form.age, 10) >= 18 && <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />}
                     </div>
                   </div>
                   <div className="space-y-2">
@@ -451,7 +451,7 @@ const ApplyPage = () => {
                         onChange={(e) => setForm({ ...form, occupation: e.target.value })}
                         className={form.occupation ? "pr-9 border-blue-500" : ""}
                       />
-                      {form.occupation && <CheckCircle2 className="w-5 h-5 text-blue-500 absolute right-2.5 top-1/2 -translate-y-1/2" />}
+                      {form.occupation && <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />}
                     </div>
                   </div>
                 </div>
@@ -461,7 +461,7 @@ const ApplyPage = () => {
                     <Select value={form.county} onValueChange={(value) => setForm({ ...form, county: value })}>
                       <SelectTrigger id="county" className={form.county ? "border-blue-500 pr-9" : ""}>
                         <SelectValue placeholder="Select County" />
-                        {form.county && <CheckCircle2 className="w-5 h-5 text-blue-500 absolute right-8 top-1/2 -translate-y-1/2" />}
+                        {form.county && <CheckCircle2 className="w-5 h-5 text-primary absolute right-8 top-1/2 -translate-y-1/2" />}
                       </SelectTrigger>
                       <SelectContent className="max-h-64">
                         {["Nairobi","Mombasa","Kisumu","Nakuru","Uasin Gishu","Kiambu","Machakos","Kakamega","Bungoma","Meru","Nyeri","Kisii","Kilifi","Kwale","Garissa","Turkana","Kericho","Bomet","Trans Nzoia","Kajiado","Murang'a","Embu","Laikipia","Narok","Homa Bay","Migori","Siaya","Vihiga","Busia","Nandi","Baringo","Elgeyo-Marakwet","West Pokot","Samburu","Isiolo","Marsabit","Mandera","Wajir","Tana River","Lamu","Taita Taveta","Nyandarua","Kirinyaga","Tharaka Nithi","Makueni","Nyamira"].map(c => (
@@ -481,7 +481,7 @@ const ApplyPage = () => {
                         onChange={(e) => setForm({ ...form, email: e.target.value })}
                         className={/^\S+@\S+\.\S+$/.test(form.email) ? "pr-9 border-blue-500" : ""}
                       />
-                      {/^\S+@\S+\.\S+$/.test(form.email) && <CheckCircle2 className="w-5 h-5 text-blue-500 absolute right-2.5 top-1/2 -translate-y-1/2" />}
+                      {/^\S+@\S+\.\S+$/.test(form.email) && <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />}
                     </div>
                   </div>
                 </div>
@@ -495,7 +495,7 @@ const ApplyPage = () => {
                         onChange={(e) => setForm({ ...form, kinName: e.target.value })}
                         className={form.kinName ? "pr-9 border-blue-500" : ""}
                       />
-                      {form.kinName && <CheckCircle2 className="w-5 h-5 text-blue-500 absolute right-2.5 top-1/2 -translate-y-1/2" />}
+                      {form.kinName && <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />}
                     </div>
                     <div className="relative">
                       <Input
@@ -504,7 +504,7 @@ const ApplyPage = () => {
                         onChange={(e) => setForm({ ...form, kinPhone: e.target.value })}
                         className={form.kinPhone ? "pr-9 border-blue-500" : ""}
                       />
-                      {form.kinPhone && <CheckCircle2 className="w-5 h-5 text-blue-500 absolute right-2.5 top-1/2 -translate-y-1/2" />}
+                      {form.kinPhone && <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />}
                     </div>
                   </div>
                 </div>
@@ -513,7 +513,7 @@ const ApplyPage = () => {
                   <Select value={form.referral} onValueChange={(value) => setForm({ ...form, referral: value })}>
                     <SelectTrigger id="referral" className={form.referral ? "border-blue-500 pr-9" : ""}>
                       <SelectValue placeholder="Select a source" />
-                      {form.referral && <CheckCircle2 className="w-5 h-5 text-blue-500 absolute right-8 top-1/2 -translate-y-1/2" />}
+                      {form.referral && <CheckCircle2 className="w-5 h-5 text-primary absolute right-8 top-1/2 -translate-y-1/2" />}
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="president">Hon. President William Ruto</SelectItem>
@@ -532,7 +532,7 @@ const ApplyPage = () => {
                   <Select value={form.loanType} onValueChange={(value) => setForm({ ...form, loanType: value })}>
                     <SelectTrigger className={form.loanType ? "border-blue-500 pr-9" : ""}>
                       <SelectValue placeholder="Select loan type" />
-                      {form.loanType && <CheckCircle2 className="w-5 h-5 text-blue-500 absolute right-8 top-1/2 -translate-y-1/2" />}
+                      {form.loanType && <CheckCircle2 className="w-5 h-5 text-primary absolute right-8 top-1/2 -translate-y-1/2" />}
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="school_fees">School Fees</SelectItem>
