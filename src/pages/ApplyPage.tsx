@@ -913,32 +913,88 @@ const VerifyingStage = ({ onDone }: { onDone: () => void }) => {
   }, [progress, current, onDone]);
 
   return (
-    <Card className="shadow-elevated">
-      <CardHeader>
+    <Card className="shadow-elevated overflow-hidden">
+      <CardHeader className="pb-2">
         <CardTitle className="font-heading text-xl">Processing your application</CardTitle>
+        <p className="text-sm text-muted-foreground">Please stay on this page while we verify your details.</p>
       </CardHeader>
-      <CardContent className="space-y-6 pb-8">
+      <CardContent className="space-y-4 pt-4 pb-8">
         {STEPS.map((step, i) => {
           const done = i < current;
           const active = i === current;
           const value = done ? 100 : active ? progress : 0;
           const Icon = step.icon;
           return (
-            <div key={step.label} className="space-y-2">
-              <div className="flex items-center gap-3">
-                <div
-                  className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
-                    done ? "bg-primary text-primary-foreground" : active ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
-                  }`}
-                >
-                  {done ? <CheckCircle2 className="w-5 h-5" /> : active ? <Loader2 className="w-5 h-5 animate-spin" /> : <Icon className="w-5 h-5" />}
+            <div
+              key={step.label}
+              className={`rounded-2xl border p-4 transition-all duration-300 ${
+                active
+                  ? "border-primary/30 bg-primary/5 shadow-[0_4px_20px_-8px_hsl(var(--primary)/0.35)]"
+                  : done
+                  ? "border-primary/20 bg-card"
+                  : "border-border bg-card/50"
+              }`}
+            >
+              <div className="flex items-center gap-4">
+                {i === 0 ? (
+                  <CircularRing value={value} done={done} active={active} Icon={Icon} />
+                ) : (
+                  <div
+                    className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                      done
+                        ? "bg-primary text-primary-foreground"
+                        : active
+                        ? "bg-primary/10 text-primary"
+                        : "bg-muted text-muted-foreground"
+                    }`}
+                  >
+                    {done ? (
+                      <CheckCircle2 className="w-5 h-5" />
+                    ) : active ? (
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                    ) : (
+                      <Icon className="w-5 h-5" />
+                    )}
+                  </div>
+                )}
+
+                <div className="flex-1 min-w-0">
+                  <p
+                    className={`text-sm font-semibold leading-tight ${
+                      done || active ? "text-foreground" : "text-muted-foreground"
+                    }`}
+                  >
+                    {step.label}
+                  </p>
+                  <p className="text-[10px] uppercase tracking-wider mt-1 font-semibold">
+                    {done ? (
+                      <span className="text-primary">Completed</span>
+                    ) : active ? (
+                      <span className="text-primary/80">In progress</span>
+                    ) : (
+                      <span className="text-muted-foreground/70">Pending</span>
+                    )}
+                  </p>
                 </div>
-                <div className="flex-1">
-                  <p className={`text-sm font-medium ${done || active ? "text-foreground" : "text-muted-foreground"}`}>{step.label}</p>
+
+                <div className="text-right shrink-0">
+                  <span
+                    className={`inline-flex items-baseline gap-0.5 font-heading font-bold tabular-nums ${
+                      done ? "text-primary" : active ? "text-foreground" : "text-muted-foreground/60"
+                    }`}
+                  >
+                    <span className="text-lg leading-none">{value}</span>
+                    <span className="text-xs">%</span>
+                  </span>
                 </div>
-                <span className="text-xs font-semibold text-muted-foreground w-10 text-right">{value}%</span>
               </div>
-              <Progress value={value} className="h-2" />
+
+              {i === 1 && (
+                <SegmentedBar value={value} done={done} active={active} className="mt-4" />
+              )}
+              {i === 2 && (
+                <ShimmerBar value={value} done={done} active={active} className="mt-4" />
+              )}
             </div>
           );
         })}
@@ -947,5 +1003,133 @@ const VerifyingStage = ({ onDone }: { onDone: () => void }) => {
         </p>
       </CardContent>
     </Card>
+  );
+};
+
+const CircularRing = ({
+  value,
+  done,
+  active,
+  Icon,
+}: {
+  value: number;
+  done: boolean;
+  active: boolean;
+  Icon: React.ComponentType<{ className?: string }>;
+}) => {
+  const size = 44;
+  const stroke = 3.5;
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (value / 100) * circumference;
+  return (
+    <div className="relative shrink-0" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className={active ? "animate-[spin_6s_linear_infinite]" : ""}>
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          stroke="hsl(var(--muted))"
+          strokeWidth={stroke}
+          fill="none"
+        />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          stroke="hsl(var(--primary))"
+          strokeWidth={stroke}
+          fill="none"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          transform={`rotate(-90 ${size / 2} ${size / 2})`}
+          style={{ transition: "stroke-dashoffset 0.25s ease-out" }}
+        />
+      </svg>
+      <div className="absolute inset-0 flex items-center justify-center">
+        {done ? (
+          <CheckCircle2 className="w-5 h-5 text-primary" />
+        ) : (
+          <Icon className={`w-4 h-4 ${active ? "text-primary" : "text-muted-foreground"}`} />
+        )}
+      </div>
+    </div>
+  );
+};
+
+const SegmentedBar = ({
+  value,
+  done,
+  active,
+  className = "",
+}: {
+  value: number;
+  done: boolean;
+  active: boolean;
+  className?: string;
+}) => {
+  const segments = 12;
+  const filled = Math.round((value / 100) * segments);
+  return (
+    <div className={`flex gap-1 ${className}`}>
+      {Array.from({ length: segments }).map((_, i) => {
+        const isFilled = i < filled;
+        const isNext = active && !isFilled && i === filled;
+        return (
+          <div
+            key={i}
+            className={`h-2 flex-1 rounded-sm transition-all duration-300 ${
+              isFilled
+                ? done
+                  ? "bg-primary"
+                  : "bg-primary shadow-[0_0_6px_hsl(var(--primary)/0.5)]"
+                : isNext
+                ? "bg-primary/30 animate-pulse"
+                : "bg-muted"
+            }`}
+          />
+        );
+      })}
+    </div>
+  );
+};
+
+const ShimmerBar = ({
+  value,
+  done,
+  active,
+  className = "",
+}: {
+  value: number;
+  done: boolean;
+  active: boolean;
+  className?: string;
+}) => {
+  return (
+    <div className={`relative h-2 w-full rounded-full bg-muted overflow-hidden ${className}`}>
+      <div
+        className="absolute inset-y-0 left-0 rounded-full transition-all duration-300 overflow-hidden"
+        style={{
+          width: `${value}%`,
+          background:
+            done || active
+              ? "linear-gradient(90deg, hsl(var(--primary)) 0%, hsl(var(--primary) / 0.75) 100%)"
+              : "hsl(var(--muted))",
+        }}
+      >
+        {active && (
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(90deg, transparent 0%, hsl(0 0% 100% / 0.5) 50%, transparent 100%)",
+              animation: "shimmerSweep 1.6s linear infinite",
+            }}
+          />
+        )}
+      </div>
+      <style>{`@keyframes shimmerSweep { 0% { transform: translateX(-100%);} 100% { transform: translateX(200%);} }`}</style>
+    </div>
   );
 };
