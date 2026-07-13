@@ -36,25 +36,49 @@ const ApplyPage = () => {
 
   const urlIndex = loanIndex !== undefined ? parseInt(loanIndex, 10) : NaN;
   const urlLoan = !isNaN(urlIndex) ? LOAN_OPTIONS[urlIndex] : undefined;
-  const [selectedLoanIndex, setSelectedLoanIndex] = useState<number | undefined>(urlLoan ? urlIndex : undefined);
+
+  const FORM_STORAGE_KEY = "nyota_apply_form";
+  const LOAN_INDEX_STORAGE_KEY = "nyota_apply_loan_index";
+  const STAGE_STORAGE_KEY = "nyota_apply_stage";
+
+  const [selectedLoanIndex, setSelectedLoanIndex] = useState<number | undefined>(() => {
+    if (urlLoan) return urlIndex;
+    try {
+      const saved = localStorage.getItem(LOAN_INDEX_STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return undefined;
+  });
   const loan = selectedLoanIndex !== undefined ? LOAN_OPTIONS[selectedLoanIndex] : undefined;
 
-  const [stage, setStage] = useState<Stage>("form");
+  const [stage, setStage] = useState<Stage>(() => {
+    try {
+      const saved = localStorage.getItem(STAGE_STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return "form";
+  });
   const [promptSent, setPromptSent] = useState(false);
   const [checkingStatus, setCheckingStatus] = useState(false);
   const [payTxnId, setPayTxnId] = useState<string | null>(null);
-  const [form, setForm] = useState({
-    fullName: "",
-    phone: "",
-    idNumber: "",
-    age: "",
-    occupation: "",
-    county: "",
-    email: "",
-    kinName: "",
-    kinPhone: "",
-    referral: "",
-    loanType: "",
+  const [form, setForm] = useState(() => {
+    try {
+      const saved = localStorage.getItem(FORM_STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return {
+      fullName: "",
+      phone: "",
+      idNumber: "",
+      age: "",
+      occupation: "",
+      county: "",
+      email: "",
+      kinName: "",
+      kinPhone: "",
+      referral: "",
+      loanType: "",
+    };
   });
   const [submitting, setSubmitting] = useState(false);
   const [payPhone, setPayPhone] = useState("");
@@ -64,6 +88,28 @@ const ApplyPage = () => {
   const [crbPromptSent, setCrbPromptSent] = useState(false);
   const [crbTxnId, setCrbTxnId] = useState<string | null>(null);
   const [crbCheckingStatus, setCrbCheckingStatus] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(FORM_STORAGE_KEY, JSON.stringify(form));
+    } catch {}
+  }, [form]);
+
+  useEffect(() => {
+    try {
+      if (selectedLoanIndex !== undefined) {
+        localStorage.setItem(LOAN_INDEX_STORAGE_KEY, JSON.stringify(selectedLoanIndex));
+      } else {
+        localStorage.removeItem(LOAN_INDEX_STORAGE_KEY);
+      }
+    } catch {}
+  }, [selectedLoanIndex]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STAGE_STORAGE_KEY, JSON.stringify(stage));
+    } catch {}
+  }, [stage]);
 
   if (loanIndex !== undefined && !urlLoan) {
     return (
