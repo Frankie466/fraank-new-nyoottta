@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 const features = [
   { icon: Clock, title: "Fast Approval", desc: "Get your loan approved within 24 hours" },
   { icon: ShieldCheck, title: "Secure Process", desc: "Your data is protected with encryption" },
-  { icon: Banknote, title: "Low Fees", desc: "Transparent fees with no hidden charges" },
+  { icon: Banknote, title: "No Hidden Fees", desc: "Transparent fees with no hidden charges" },
 ];
 
 const Index = () => {
@@ -82,6 +82,11 @@ const Index = () => {
               </div>
             </div>
           ))}
+        </div>
+        <div className="mt-8 flex justify-center">
+          <Button size="lg" onClick={() => navigate("/apply")}>
+            Apply Now
+          </Button>
         </div>
       </section>
 
