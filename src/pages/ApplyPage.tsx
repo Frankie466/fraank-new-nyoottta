@@ -416,87 +416,17 @@ const ApplyPage = () => {
                     </div>
                   </div>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="age">Age * <span className="text-muted-foreground font-normal">(18+ only)</span></Label>
-                    <div className="relative">
-                      <Input
-                        id="age"
-                        type="number"
-                        min={18}
-                        placeholder="e.g. 25"
-                        value={form.age}
-                        onChange={(e) => setForm({ ...form, age: e.target.value })}
-                        className={form.age && parseInt(form.age, 10) >= 18 ? "pr-9 border-primary" : ""}
-                      />
-                      {form.age && parseInt(form.age, 10) >= 18 && <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />}
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="occupation">Occupation / Job *</Label>
-                    <div className="relative">
-                      <Input
-                        id="occupation"
-                        placeholder="e.g. Farmer, Trader"
-                        value={form.occupation}
-                        onChange={(e) => setForm({ ...form, occupation: e.target.value })}
-                        className={form.occupation ? "pr-9 border-primary" : ""}
-                      />
-                      {form.occupation && <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />}
-                    </div>
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="county">County *</Label>
-                    <Select value={form.county} onValueChange={(value) => setForm({ ...form, county: value })}>
-                      <SelectTrigger id="county" className={form.county ? "border-primary pr-9" : ""}>
-                        <SelectValue placeholder="Select County" />
-                        {form.county && <CheckCircle2 className="w-5 h-5 text-primary absolute right-8 top-1/2 -translate-y-1/2" />}
-                      </SelectTrigger>
-                      <SelectContent className="max-h-64">
-                        {["Nairobi","Mombasa","Kisumu","Nakuru","Uasin Gishu","Kiambu","Machakos","Kakamega","Bungoma","Meru","Nyeri","Kisii","Kilifi","Kwale","Garissa","Turkana","Kericho","Bomet","Trans Nzoia","Kajiado","Murang'a","Embu","Laikipia","Narok","Homa Bay","Migori","Siaya","Vihiga","Busia","Nandi","Baringo","Elgeyo-Marakwet","West Pokot","Samburu","Isiolo","Marsabit","Mandera","Wajir","Tana River","Lamu","Taita Taveta","Nyandarua","Kirinyaga","Tharaka Nithi","Makueni","Nyamira"].map(c => (
-                          <SelectItem key={c} value={c}>{c}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="email">Email <span className="text-muted-foreground font-normal">(optional)</span></Label>
-                    <div className="relative">
-                      <Input
-                        id="email"
-                        type="email"
-                        placeholder="jane@email.com"
-                        value={form.email}
-                        onChange={(e) => setForm({ ...form, email: e.target.value })}
-                        className={/^\S+@\S+\.\S+$/.test(form.email) ? "pr-9 border-primary" : ""}
-                      />
-                      {/^\S+@\S+\.\S+$/.test(form.email) && <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />}
-                    </div>
-                  </div>
-                </div>
-                <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 space-y-3">
-                  <p className="text-sm font-semibold text-primary tracking-wide">NEXT OF KIN — OPTIONAL</p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="relative">
-                      <Input
-                        placeholder="Full Name"
-                        value={form.kinName}
-                        onChange={(e) => setForm({ ...form, kinName: e.target.value })}
-                        className={form.kinName ? "pr-9 border-primary" : ""}
-                      />
-                      {form.kinName && <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />}
-                    </div>
-                    <div className="relative">
-                      <Input
-                        placeholder="Phone Number"
-                        value={form.kinPhone}
-                        onChange={(e) => setForm({ ...form, kinPhone: e.target.value })}
-                        className={form.kinPhone ? "pr-9 border-primary" : ""}
-                      />
-                      {form.kinPhone && <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />}
-                    </div>
+                <div className="space-y-2">
+                  <Label htmlFor="occupation">Occupation / Job *</Label>
+                  <div className="relative">
+                    <Input
+                      id="occupation"
+                      placeholder="e.g. Farmer, Trader"
+                      value={form.occupation}
+                      onChange={(e) => setForm({ ...form, occupation: e.target.value })}
+                      className={form.occupation ? "pr-9 border-primary" : ""}
+                    />
+                    {form.occupation && <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />}
                   </div>
                 </div>
                 <div className="space-y-2">
