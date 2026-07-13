@@ -367,7 +367,7 @@ const ApplyPage = () => {
             <ArrowLeft className="w-4 h-4 mr-2" /> {stage === "form" || stage === "selectLoan" ? "Back to Home" : "Back to Loan Options"}
           </Button>
           <h1 className="font-heading text-3xl font-bold">
-            {loan ? `Apply for Ksh. ${loan.amount.toLocaleString()} Loan` : "Apply for a Loan"}
+            {loan ? `Apply for Ksh. ${loan.amount.toLocaleString()} Grant` : "Apply for a Grant"}
           </h1>
           
         </div>
