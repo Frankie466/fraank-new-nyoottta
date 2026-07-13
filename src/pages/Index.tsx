@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { LiveNotificationTicker } from "@/components/LiveNotificationTicker";
 import { Banknote, ShieldCheck, Clock, Sparkles } from "lucide-react";
+import logoAsset from "@/assets/logo.png.asset.json";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
