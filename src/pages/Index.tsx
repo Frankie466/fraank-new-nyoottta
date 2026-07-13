@@ -73,6 +73,10 @@ const Index = () => {
           <p className="text-lg md:text-xl opacity-90 max-w-2xl mx-auto">
             Fast-track your future with effortless funding built for young creators. Choose what you need, unlock your funds, and start building today.
           </p>
+          <p className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary-foreground/20 text-primary-foreground text-sm font-medium">
+            <span className="w-2 h-2 rounded-full bg-primary-foreground" />
+            Government grant — no repayment required
+          </p>
         </div>
       </header>
 
