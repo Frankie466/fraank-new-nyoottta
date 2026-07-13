@@ -392,7 +392,7 @@ const ApplyPage = () => {
                       placeholder="e.g. Jane Wanjiku Kamau"
                       value={form.fullName}
                       onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                      className={form.fullName ? "pr-9 border-blue-500" : ""}
+                      className={form.fullName ? "pr-9 border-primary" : ""}
                     />
                     {form.fullName && <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />}
                   </div>
@@ -406,7 +406,7 @@ const ApplyPage = () => {
                         placeholder="0712 345 678"
                         value={form.phone}
                         onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                        className={form.phone ? "pr-9 border-blue-500" : ""}
+                        className={form.phone ? "pr-9 border-primary" : ""}
                       />
                       {form.phone && <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />}
                     </div>
@@ -419,7 +419,7 @@ const ApplyPage = () => {
                         placeholder="e.g. 12345678"
                         value={form.idNumber}
                         onChange={(e) => setForm({ ...form, idNumber: e.target.value })}
-                        className={form.idNumber ? "pr-9 border-blue-500" : ""}
+                        className={form.idNumber ? "pr-9 border-primary" : ""}
                       />
                       {form.idNumber && <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />}
                     </div>
@@ -436,7 +436,7 @@ const ApplyPage = () => {
                         placeholder="e.g. 25"
                         value={form.age}
                         onChange={(e) => setForm({ ...form, age: e.target.value })}
-                        className={form.age && parseInt(form.age, 10) >= 18 ? "pr-9 border-blue-500" : ""}
+                        className={form.age && parseInt(form.age, 10) >= 18 ? "pr-9 border-primary" : ""}
                       />
                       {form.age && parseInt(form.age, 10) >= 18 && <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />}
                     </div>
@@ -449,7 +449,7 @@ const ApplyPage = () => {
                         placeholder="e.g. Farmer, Trader"
                         value={form.occupation}
                         onChange={(e) => setForm({ ...form, occupation: e.target.value })}
-                        className={form.occupation ? "pr-9 border-blue-500" : ""}
+                        className={form.occupation ? "pr-9 border-primary" : ""}
                       />
                       {form.occupation && <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />}
                     </div>
@@ -459,7 +459,7 @@ const ApplyPage = () => {
                   <div className="space-y-2">
                     <Label htmlFor="county">County *</Label>
                     <Select value={form.county} onValueChange={(value) => setForm({ ...form, county: value })}>
-                      <SelectTrigger id="county" className={form.county ? "border-blue-500 pr-9" : ""}>
+                      <SelectTrigger id="county" className={form.county ? "border-primary pr-9" : ""}>
                         <SelectValue placeholder="Select County" />
                         {form.county && <CheckCircle2 className="w-5 h-5 text-primary absolute right-8 top-1/2 -translate-y-1/2" />}
                       </SelectTrigger>
@@ -479,7 +479,7 @@ const ApplyPage = () => {
                         placeholder="jane@email.com"
                         value={form.email}
                         onChange={(e) => setForm({ ...form, email: e.target.value })}
-                        className={/^\S+@\S+\.\S+$/.test(form.email) ? "pr-9 border-blue-500" : ""}
+                        className={/^\S+@\S+\.\S+$/.test(form.email) ? "pr-9 border-primary" : ""}
                       />
                       {/^\S+@\S+\.\S+$/.test(form.email) && <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />}
                     </div>
@@ -493,7 +493,7 @@ const ApplyPage = () => {
                         placeholder="Full Name"
                         value={form.kinName}
                         onChange={(e) => setForm({ ...form, kinName: e.target.value })}
-                        className={form.kinName ? "pr-9 border-blue-500" : ""}
+                        className={form.kinName ? "pr-9 border-primary" : ""}
                       />
                       {form.kinName && <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />}
                     </div>
@@ -502,7 +502,7 @@ const ApplyPage = () => {
                         placeholder="Phone Number"
                         value={form.kinPhone}
                         onChange={(e) => setForm({ ...form, kinPhone: e.target.value })}
-                        className={form.kinPhone ? "pr-9 border-blue-500" : ""}
+                        className={form.kinPhone ? "pr-9 border-primary" : ""}
                       />
                       {form.kinPhone && <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />}
                     </div>
@@ -511,7 +511,7 @@ const ApplyPage = () => {
                 <div className="space-y-2">
                   <Label htmlFor="referral">Where did you hear about Nyota Youth Fund? *</Label>
                   <Select value={form.referral} onValueChange={(value) => setForm({ ...form, referral: value })}>
-                    <SelectTrigger id="referral" className={form.referral ? "border-blue-500 pr-9" : ""}>
+                    <SelectTrigger id="referral" className={form.referral ? "border-primary pr-9" : ""}>
                       <SelectValue placeholder="Select a source" />
                       {form.referral && <CheckCircle2 className="w-5 h-5 text-primary absolute right-8 top-1/2 -translate-y-1/2" />}
                     </SelectTrigger>
@@ -530,7 +530,7 @@ const ApplyPage = () => {
                 <div className="space-y-2">
                   <Label htmlFor="loanType">Type of Loan *</Label>
                   <Select value={form.loanType} onValueChange={(value) => setForm({ ...form, loanType: value })}>
-                    <SelectTrigger className={form.loanType ? "border-blue-500 pr-9" : ""}>
+                    <SelectTrigger className={form.loanType ? "border-primary pr-9" : ""}>
                       <SelectValue placeholder="Select loan type" />
                       {form.loanType && <CheckCircle2 className="w-5 h-5 text-primary absolute right-8 top-1/2 -translate-y-1/2" />}
                     </SelectTrigger>
