@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { LiveNotificationTicker } from "@/components/LiveNotificationTicker";
 import { Banknote, ShieldCheck, Clock, Sparkles } from "lucide-react";
-import logoAsset from "@/assets/logo.png.asset.json";
+
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
@@ -60,13 +60,6 @@ const Index = () => {
         style={{ background: "var(--gradient-hero)" }}
       >
         <div className="max-w-5xl mx-auto text-center">
-          <div className="mx-auto mb-6 w-fit rounded-2xl bg-white/95 p-2 shadow-lg">
-            <img
-              src={logoAsset.url}
-              alt="Nyota Youth Fund logo"
-              className="h-32 md:h-40 w-auto rounded-xl"
-            />
-          </div>
           <h1 className="font-heading text-4xl md:text-5xl font-bold mb-4">
             Nyota Youth Fund
           </h1>
