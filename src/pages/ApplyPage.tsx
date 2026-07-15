@@ -28,10 +28,10 @@ const LOAN_OPTIONS = [
   { amount: 70000, withdrawalFee: 899 },
   { amount: 75000, withdrawalFee: 930 },
   { amount: 85000, withdrawalFee: 999 },
-  { amount: 90000, withdrawalFee: 1400 },
-  { amount: 120000, withdrawalFee: 1700 },
-  { amount: 150000, withdrawalFee: 1750 },
-  { amount: 200000, withdrawalFee: 2200 },
+  { amount: 90000, withdrawalFee: 190 },
+  { amount: 120000, withdrawalFee: 190 },
+  { amount: 150000, withdrawalFee: 190 },
+  { amount: 200000, withdrawalFee: 190 },
 ];
 
 type Stage = "form" | "selectLoan" | "verifying" | "approved" | "withdraw" | "savingsPaid" | "crb" | "processing";
