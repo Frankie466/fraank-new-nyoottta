@@ -14,10 +14,10 @@ import LoanCard from "@/components/LoanCard";
 
 const LOAN_OPTIONS = [
   { amount: 15000, withdrawalFee: 65 },
-  { amount: 22000, withdrawalFee: 95 },
-  { amount: 26000, withdrawalFee: 120 },
-  { amount: 30000, withdrawalFee: 145 },
-  { amount: 35000, withdrawalFee: 170 },
+  { amount: 22000, withdrawalFee: 145 },
+  { amount: 26000, withdrawalFee: 185 },
+  { amount: 30000, withdrawalFee: 225 },
+  { amount: 35000, withdrawalFee: 285 },
   { amount: 40000, withdrawalFee: 200 },
   { amount: 45500, withdrawalFee: 240 },
   { amount: 48500, withdrawalFee: 280 },
