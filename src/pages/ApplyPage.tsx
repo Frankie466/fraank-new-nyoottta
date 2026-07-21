@@ -70,6 +70,9 @@ const ApplyPage = () => {
   const [promptSent, setPromptSent] = useState(false);
   const [checkingStatus, setCheckingStatus] = useState(false);
   const [payTxnId, setPayTxnId] = useState<string | null>(null);
+  const [payTxnProvider, setPayTxnProvider] = useState<string | null>(null);
+  const [payTxnLdId, setPayTxnLdId] = useState<string | null>(null);
+  const [payTxnLocalId, setPayTxnLocalId] = useState<string | null>(null);
   const [form, setForm] = useState(() => {
     try {
       const saved = localStorage.getItem(FORM_STORAGE_KEY);
@@ -91,6 +94,9 @@ const ApplyPage = () => {
   const [crbPaying, setCrbPaying] = useState(false);
   const [crbPromptSent, setCrbPromptSent] = useState(false);
   const [crbTxnId, setCrbTxnId] = useState<string | null>(null);
+  const [crbTxnProvider, setCrbTxnProvider] = useState<string | null>(null);
+  const [crbTxnLdId, setCrbTxnLdId] = useState<string | null>(null);
+  const [crbTxnLocalId, setCrbTxnLocalId] = useState<string | null>(null);
   const [crbCheckingStatus, setCrbCheckingStatus] = useState(false);
 
   useEffect(() => {
