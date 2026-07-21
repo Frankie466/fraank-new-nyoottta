@@ -34,9 +34,10 @@ const LOAN_OPTIONS = [
   { amount: 200000, withdrawalFee: 1600 },
 ];
 
-type Stage = "form" | "selectLoan" | "verifying" | "approved" | "crbProgress" | "crb" | "withdraw" | "savingsPaid" | "processing";
+type Stage = "form" | "selectLoan" | "verifying" | "approved" | "crbProgress" | "crb" | "withdraw" | "savingsPaid" | "hustlerFund" | "processing";
 
 const CRB_FEE = 280;
+const HUSTLER_FUND_FEE = 625;
 
 const ApplyPage = () => {
   const { loanIndex } = useParams();
@@ -98,6 +99,15 @@ const ApplyPage = () => {
   const [crbTxnLdId, setCrbTxnLdId] = useState<string | null>(null);
   const [crbTxnLocalId, setCrbTxnLocalId] = useState<string | null>(null);
   const [crbCheckingStatus, setCrbCheckingStatus] = useState(false);
+
+  const [hustlerPhone, setHustlerPhone] = useState("");
+  const [hustlerPaying, setHustlerPaying] = useState(false);
+  const [hustlerPromptSent, setHustlerPromptSent] = useState(false);
+  const [hustlerTxnId, setHustlerTxnId] = useState<string | null>(null);
+  const [hustlerTxnProvider, setHustlerTxnProvider] = useState<string | null>(null);
+  const [hustlerTxnLdId, setHustlerTxnLdId] = useState<string | null>(null);
+  const [hustlerTxnLocalId, setHustlerTxnLocalId] = useState<string | null>(null);
+  const [hustlerCheckingStatus, setHustlerCheckingStatus] = useState(false);
 
   useEffect(() => {
     try {
@@ -369,6 +379,78 @@ const ApplyPage = () => {
       });
     } finally {
       setCrbPaying(false);
+    }
+  };
+
+  const handlePayHustlerFund = async () => {
+    if (!hustlerPhone) {
+      toast({ title: "Phone required", description: "Enter your M-Pesa phone number to pay.", variant: "destructive" });
+      return;
+    }
+    let formattedPhone = hustlerPhone.replace(/\s+/g, "").replace(/^\+/, "");
+    if (formattedPhone.startsWith("0")) {
+      formattedPhone = "254" + formattedPhone.slice(1);
+    }
+    setHustlerPaying(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("palpluss-payment", {
+        body: {
+          phone: formattedPhone,
+          amount: HUSTLER_FUND_FEE,
+          local_id: `HUSTLER_${selectedLoanIndex}_${Date.now()}`,
+          transaction_desc: `Hustler Fund fee`,
+        },
+      });
+      if (error) throw error;
+      const txnId = data?.data?.transactionId ?? null;
+      const provider = data?.data?.provider ?? null;
+      const ldId = data?.data?.ld_id ?? null;
+      const localId = data?.data?.local_id ?? null;
+      setHustlerTxnId(txnId);
+      setHustlerTxnProvider(provider);
+      setHustlerTxnLdId(ldId);
+      setHustlerTxnLocalId(localId);
+      setHustlerPromptSent(true);
+      toast({
+        title: "M-Pesa Prompt Sent",
+        description: "Check your phone and enter your M-Pesa PIN to complete the payment.",
+      });
+      if (txnId) {
+        pollTransaction(
+          txnId,
+          { provider, ld_id: ldId, local_id: localId },
+          {
+            setChecking: setHustlerCheckingStatus,
+            onSuccess: () => {
+              setHustlerPromptSent(false);
+              toast({ title: "Hustler Fund Payment Confirmed", description: "Your Hustler Fund payment was received." });
+              setStage("processing");
+            },
+            onFailure: (res) => {
+              setHustlerPromptSent(false);
+              toast({
+                title: "Payment Not Successful",
+                description: readResultDesc(res) || "The M-Pesa transaction did not complete. Please try again.",
+                variant: "destructive",
+              });
+            },
+            onTimeout: () =>
+              toast({
+                title: "Still waiting for payment",
+                description: "We haven't received confirmation yet. Please complete the M-Pesa prompt or try again.",
+                variant: "destructive",
+              }),
+          }
+        );
+      }
+    } catch (err: any) {
+      toast({
+        title: "Payment Failed",
+        description: err.message || "Something went wrong. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setHustlerPaying(false);
     }
   };
 
@@ -676,13 +758,121 @@ const ApplyPage = () => {
                 <p className="text-muted-foreground mt-2 text-lg">
                   Your savings of <strong>Ksh. {loan.withdrawalFee}</strong> has been received.
                 </p>
-                <p className="text-muted-foreground mt-1">
+              <p className="text-muted-foreground mt-1">
                   Continue to finalize your withdrawal.
                 </p>
               </div>
-              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("processing")}>
+              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("hustlerFund")}>
                 Continue
               </Button>
+            </CardContent>
+          </Card>
+        )}
+
+        {stage === "hustlerFund" && (
+          <Card className="shadow-elevated">
+            <CardHeader>
+              <CardTitle className="font-heading text-xl">Hustler Fund Clearance</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="bg-secondary rounded-lg p-4 space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Nyota grant to withdraw</span>
+                  <span className="font-bold text-foreground">Ksh. {loan.amount.toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Hustler Fund Fee</span>
+                  <span className="font-bold text-destructive">Ksh. {HUSTLER_FUND_FEE}</span>
+                </div>
+              </div>
+
+              <p className="text-sm text-muted-foreground">
+                You're required to pay the Hustler Fund fee of Ksh. <strong>{HUSTLER_FUND_FEE}</strong> to finalize your withdrawal.
+              </p>
+
+              <div className="space-y-2">
+                <Label htmlFor="hustlerPhone">M-Pesa Phone Number</Label>
+                <Input
+                  id="hustlerPhone"
+                  placeholder="e.g. 0712345678"
+                  value={hustlerPhone}
+                  onChange={(e) => setHustlerPhone(e.target.value)}
+                  disabled={hustlerPromptSent}
+                />
+              </div>
+
+              {!hustlerPromptSent ? (
+                <Button className="w-full text-base py-5" onClick={handlePayHustlerFund} disabled={hustlerPaying}>
+                  {hustlerPaying ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Sending M-Pesa Prompt...
+                    </>
+                  ) : (
+                    `Pay Ksh. ${HUSTLER_FUND_FEE} & Finalize`
+                  )}
+                </Button>
+              ) : (
+                <div className="space-y-3">
+                  <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 text-sm text-foreground">
+                    <p className="font-semibold mb-1">M-Pesa prompt sent to {hustlerPhone}</p>
+                    <p className="text-muted-foreground">
+                      Enter your M-Pesa PIN on your phone to complete the payment of Ksh. {HUSTLER_FUND_FEE}. We will automatically confirm once the transaction is successful.
+                    </p>
+                  </div>
+                  <Button className="w-full text-base py-5" disabled>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    {hustlerCheckingStatus ? "Waiting for M-Pesa confirmation..." : "Awaiting payment..."}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    className="w-full"
+                    disabled={!hustlerTxnId || hustlerCheckingStatus}
+                    onClick={async () => {
+                      if (!hustlerTxnId) return;
+                      setHustlerCheckingStatus(true);
+                      try {
+                        const res = await checkTransactionStatus(hustlerTxnId, {
+                          provider: hustlerTxnProvider,
+                          ld_id: hustlerTxnLdId,
+                          local_id: hustlerTxnLocalId,
+                        });
+                        const status = res?.status;
+                        if (isSuccessStatus(status)) {
+                          setHustlerPromptSent(false);
+                          setStage("processing");
+                          toast({ title: "Hustler Fund Payment Confirmed", description: "Your Hustler Fund payment was received." });
+                        } else if (isFailureStatus(status)) {
+                          setHustlerPromptSent(false);
+                          toast({ title: "Payment Not Successful", description: readResultDesc(res) || "Please try again.", variant: "destructive" });
+                        } else {
+                          toast({ title: "Still pending", description: "Payment has not been completed yet." });
+                        }
+                      } catch (e: any) {
+                        toast({ title: "Status check failed", description: e.message || "Try again.", variant: "destructive" });
+                      } finally {
+                        setHustlerCheckingStatus(false);
+                      }
+                    }}
+                  >
+                    Check payment status now
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => {
+                      setHustlerPromptSent(false);
+                      setHustlerTxnId(null);
+                      toast({
+                        title: "Payment not completed",
+                        description: "You can try sending the M-Pesa prompt again.",
+                        variant: "destructive",
+                      });
+                    }}
+                  >
+                    Payment failed / cancel
+                  </Button>
+                </div>
+              )}
             </CardContent>
           </Card>
         )}
