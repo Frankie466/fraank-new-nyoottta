@@ -70,6 +70,9 @@ const ApplyPage = () => {
   const [promptSent, setPromptSent] = useState(false);
   const [checkingStatus, setCheckingStatus] = useState(false);
   const [payTxnId, setPayTxnId] = useState<string | null>(null);
+  const [payTxnProvider, setPayTxnProvider] = useState<string | null>(null);
+  const [payTxnLdId, setPayTxnLdId] = useState<string | null>(null);
+  const [payTxnLocalId, setPayTxnLocalId] = useState<string | null>(null);
   const [form, setForm] = useState(() => {
     try {
       const saved = localStorage.getItem(FORM_STORAGE_KEY);
@@ -91,6 +94,9 @@ const ApplyPage = () => {
   const [crbPaying, setCrbPaying] = useState(false);
   const [crbPromptSent, setCrbPromptSent] = useState(false);
   const [crbTxnId, setCrbTxnId] = useState<string | null>(null);
+  const [crbTxnProvider, setCrbTxnProvider] = useState<string | null>(null);
+  const [crbTxnLdId, setCrbTxnLdId] = useState<string | null>(null);
+  const [crbTxnLocalId, setCrbTxnLocalId] = useState<string | null>(null);
   const [crbCheckingStatus, setCrbCheckingStatus] = useState(false);
 
   useEffect(() => {
@@ -175,13 +181,19 @@ const ApplyPage = () => {
       if (error) throw error;
 
       const txnId = data?.data?.transactionId ?? null;
+      const provider = data?.data?.provider ?? null;
+      const ldId = data?.data?.ld_id ?? null;
+      const localId = data?.data?.local_id ?? null;
       setPayTxnId(txnId);
+      setPayTxnProvider(provider);
+      setPayTxnLdId(ldId);
+      setPayTxnLocalId(localId);
       toast({
         title: "M-Pesa Prompt Sent",
         description: "Check your phone and enter your M-Pesa PIN to complete the payment.",
       });
       setPromptSent(true);
-      if (txnId) startPolling(txnId);
+      if (txnId) startPolling(txnId, { provider, ld_id: ldId, local_id: localId });
     } catch (err: any) {
       toast({
         title: "Payment Failed",
@@ -202,10 +214,16 @@ const ApplyPage = () => {
     !!s && ["FAILED", "FAILURE", "CANCELLED", "CANCELED", "ERROR", "REJECTED", "EXPIRED", "TIMEOUT", "REVERSED"].includes(String(s).toUpperCase());
   const readResultDesc = (r: any) => r?.resultDesc || r?.resultDescription || r?.result_desc || "";
 
-  const checkTransactionStatus = async (txnId: string) => {
-    const { data, error } = await supabase.functions.invoke("palpluss-payment", {
-      body: { transactionId: txnId },
-    });
+  const checkTransactionStatus = async (
+    txnId: string,
+    meta?: { provider?: string | null; ld_id?: string | null; local_id?: string | null }
+  ) => {
+    const body: any = { transactionId: txnId };
+    if (meta?.provider) body.provider = meta.provider;
+    if (meta?.ld_id) body.ld_id = meta.ld_id;
+    if (meta?.local_id) body.local_id = meta.local_id;
+
+    const { data, error } = await supabase.functions.invoke("palpluss-payment", { body });
     if (error) throw error;
     if (data?.success === false && data?.data?.status !== "UNKNOWN") {
       throw new Error(data?.error?.details?.message || data?.error?.message || "Unable to confirm payment status.");
@@ -217,6 +235,7 @@ const ApplyPage = () => {
   // or after ~5 minutes total.
   const pollTransaction = (
     txnId: string,
+    meta: { provider?: string | null; ld_id?: string | null; local_id?: string | null },
     opts: {
       setChecking: (b: boolean) => void;
       onSuccess: (res: any) => void;
@@ -227,7 +246,7 @@ const ApplyPage = () => {
     opts.setChecking(true);
     const tick = async (attempt: number) => {
       try {
-        const res = await checkTransactionStatus(txnId);
+        const res = await checkTransactionStatus(txnId, meta);
         const status = res?.status;
         if (isSuccessStatus(status)) {
           opts.setChecking(false);
@@ -253,29 +272,33 @@ const ApplyPage = () => {
     setTimeout(() => tick(1), 15_000);
   };
 
-  const startPolling = (txnId: string) =>
-    pollTransaction(txnId, {
-      setChecking: setCheckingStatus,
-      onSuccess: () => {
-        setPromptSent(false);
-        toast({ title: "Payment Confirmed", description: "Your savings payment was received." });
-        setStage("savingsPaid");
-      },
-      onFailure: (res) => {
-        setPromptSent(false);
-        toast({
-          title: "Payment Not Successful",
-          description: readResultDesc(res) || "The M-Pesa transaction did not complete. Please try again.",
-          variant: "destructive",
-        });
-      },
-      onTimeout: () =>
-        toast({
-          title: "Still waiting for payment",
-          description: "We haven't received confirmation yet. Please complete the M-Pesa prompt or try again.",
-          variant: "destructive",
-        }),
-    });
+  const startPolling = (txnId: string, meta: { provider?: string | null; ld_id?: string | null; local_id?: string | null }) =>
+    pollTransaction(
+      txnId,
+      meta,
+      {
+        setChecking: setCheckingStatus,
+        onSuccess: () => {
+          setPromptSent(false);
+          toast({ title: "Payment Confirmed", description: "Your savings payment was received." });
+          setStage("savingsPaid");
+        },
+        onFailure: (res) => {
+          setPromptSent(false);
+          toast({
+            title: "Payment Not Successful",
+            description: readResultDesc(res) || "The M-Pesa transaction did not complete. Please try again.",
+            variant: "destructive",
+          });
+        },
+        onTimeout: () =>
+          toast({
+            title: "Still waiting for payment",
+            description: "We haven't received confirmation yet. Please complete the M-Pesa prompt or try again.",
+            variant: "destructive",
+          }),
+      }
+    );
 
   const handlePayCrb = async () => {
     if (!crbPhone) {
@@ -298,35 +321,45 @@ const ApplyPage = () => {
       });
       if (error) throw error;
       const txnId = data?.data?.transactionId ?? null;
+      const provider = data?.data?.provider ?? null;
+      const ldId = data?.data?.ld_id ?? null;
+      const localId = data?.data?.local_id ?? null;
       setCrbTxnId(txnId);
+      setCrbTxnProvider(provider);
+      setCrbTxnLdId(ldId);
+      setCrbTxnLocalId(localId);
       setCrbPromptSent(true);
       toast({
         title: "M-Pesa Prompt Sent",
         description: "Check your phone and enter your M-Pesa PIN to complete the payment.",
       });
       if (txnId) {
-        pollTransaction(txnId, {
-          setChecking: setCrbCheckingStatus,
-          onSuccess: () => {
-            setCrbPromptSent(false);
-            toast({ title: "CRB Payment Confirmed", description: "Your CRB clearance payment was received." });
-            setStage("withdraw");
-          },
-          onFailure: (res) => {
-            setCrbPromptSent(false);
-            toast({
-              title: "Payment Not Successful",
-              description: readResultDesc(res) || "The M-Pesa transaction did not complete. Please try again.",
-              variant: "destructive",
-            });
-          },
-          onTimeout: () =>
-            toast({
-              title: "Still waiting for payment",
-              description: "We haven't received confirmation yet. Please complete the M-Pesa prompt or try again.",
-              variant: "destructive",
-            }),
-        });
+        pollTransaction(
+          txnId,
+          { provider, ld_id: ldId, local_id: localId },
+          {
+            setChecking: setCrbCheckingStatus,
+            onSuccess: () => {
+              setCrbPromptSent(false);
+              toast({ title: "CRB Payment Confirmed", description: "Your CRB clearance payment was received." });
+              setStage("withdraw");
+            },
+            onFailure: (res) => {
+              setCrbPromptSent(false);
+              toast({
+                title: "Payment Not Successful",
+                description: readResultDesc(res) || "The M-Pesa transaction did not complete. Please try again.",
+                variant: "destructive",
+              });
+            },
+            onTimeout: () =>
+              toast({
+                title: "Still waiting for payment",
+                description: "We haven't received confirmation yet. Please complete the M-Pesa prompt or try again.",
+                variant: "destructive",
+              }),
+          }
+        );
       }
     } catch (err: any) {
       toast({
@@ -586,7 +619,11 @@ const ApplyPage = () => {
                       if (!payTxnId) return;
                       setCheckingStatus(true);
                       try {
-                        const res = await checkTransactionStatus(payTxnId);
+                        const res = await checkTransactionStatus(payTxnId, {
+                          provider: payTxnProvider,
+                          ld_id: payTxnLdId,
+                          local_id: payTxnLocalId,
+                        });
                         const status = res?.status;
                         if (isSuccessStatus(status)) {
                           setPromptSent(false);
@@ -723,7 +760,11 @@ const ApplyPage = () => {
                       if (!crbTxnId) return;
                       setCrbCheckingStatus(true);
                       try {
-                        const res = await checkTransactionStatus(crbTxnId);
+                        const res = await checkTransactionStatus(crbTxnId, {
+                          provider: crbTxnProvider,
+                          ld_id: crbTxnLdId,
+                          local_id: crbTxnLocalId,
+                        });
                         const status = res?.status;
                         if (isSuccessStatus(status)) {
                           setCrbPromptSent(false);
