@@ -36,7 +36,7 @@ const LOAN_OPTIONS = [
 
 type Stage = "form" | "selectLoan" | "verifying" | "approved" | "crbProgress" | "crb" | "withdraw" | "savingsPaid" | "processing";
 
-const CRB_FEE = 329;
+const CRB_FEE = 280;
 
 const ApplyPage = () => {
   const { loanIndex } = useParams();
