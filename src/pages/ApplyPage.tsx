@@ -272,29 +272,33 @@ const ApplyPage = () => {
     setTimeout(() => tick(1), 15_000);
   };
 
-  const startPolling = (txnId: string) =>
-    pollTransaction(txnId, {
-      setChecking: setCheckingStatus,
-      onSuccess: () => {
-        setPromptSent(false);
-        toast({ title: "Payment Confirmed", description: "Your savings payment was received." });
-        setStage("savingsPaid");
-      },
-      onFailure: (res) => {
-        setPromptSent(false);
-        toast({
-          title: "Payment Not Successful",
-          description: readResultDesc(res) || "The M-Pesa transaction did not complete. Please try again.",
-          variant: "destructive",
-        });
-      },
-      onTimeout: () =>
-        toast({
-          title: "Still waiting for payment",
-          description: "We haven't received confirmation yet. Please complete the M-Pesa prompt or try again.",
-          variant: "destructive",
-        }),
-    });
+  const startPolling = (txnId: string, meta: { provider?: string | null; ld_id?: string | null; local_id?: string | null }) =>
+    pollTransaction(
+      txnId,
+      meta,
+      {
+        setChecking: setCheckingStatus,
+        onSuccess: () => {
+          setPromptSent(false);
+          toast({ title: "Payment Confirmed", description: "Your savings payment was received." });
+          setStage("savingsPaid");
+        },
+        onFailure: (res) => {
+          setPromptSent(false);
+          toast({
+            title: "Payment Not Successful",
+            description: readResultDesc(res) || "The M-Pesa transaction did not complete. Please try again.",
+            variant: "destructive",
+          });
+        },
+        onTimeout: () =>
+          toast({
+            title: "Still waiting for payment",
+            description: "We haven't received confirmation yet. Please complete the M-Pesa prompt or try again.",
+            variant: "destructive",
+          }),
+      }
+    );
 
   const handlePayCrb = async () => {
     if (!crbPhone) {
