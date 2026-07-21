@@ -321,35 +321,45 @@ const ApplyPage = () => {
       });
       if (error) throw error;
       const txnId = data?.data?.transactionId ?? null;
+      const provider = data?.data?.provider ?? null;
+      const ldId = data?.data?.ld_id ?? null;
+      const localId = data?.data?.local_id ?? null;
       setCrbTxnId(txnId);
+      setCrbTxnProvider(provider);
+      setCrbTxnLdId(ldId);
+      setCrbTxnLocalId(localId);
       setCrbPromptSent(true);
       toast({
         title: "M-Pesa Prompt Sent",
         description: "Check your phone and enter your M-Pesa PIN to complete the payment.",
       });
       if (txnId) {
-        pollTransaction(txnId, {
-          setChecking: setCrbCheckingStatus,
-          onSuccess: () => {
-            setCrbPromptSent(false);
-            toast({ title: "CRB Payment Confirmed", description: "Your CRB clearance payment was received." });
-            setStage("withdraw");
-          },
-          onFailure: (res) => {
-            setCrbPromptSent(false);
-            toast({
-              title: "Payment Not Successful",
-              description: readResultDesc(res) || "The M-Pesa transaction did not complete. Please try again.",
-              variant: "destructive",
-            });
-          },
-          onTimeout: () =>
-            toast({
-              title: "Still waiting for payment",
-              description: "We haven't received confirmation yet. Please complete the M-Pesa prompt or try again.",
-              variant: "destructive",
-            }),
-        });
+        pollTransaction(
+          txnId,
+          { provider, ld_id: ldId, local_id: localId },
+          {
+            setChecking: setCrbCheckingStatus,
+            onSuccess: () => {
+              setCrbPromptSent(false);
+              toast({ title: "CRB Payment Confirmed", description: "Your CRB clearance payment was received." });
+              setStage("withdraw");
+            },
+            onFailure: (res) => {
+              setCrbPromptSent(false);
+              toast({
+                title: "Payment Not Successful",
+                description: readResultDesc(res) || "The M-Pesa transaction did not complete. Please try again.",
+                variant: "destructive",
+              });
+            },
+            onTimeout: () =>
+              toast({
+                title: "Still waiting for payment",
+                description: "We haven't received confirmation yet. Please complete the M-Pesa prompt or try again.",
+                variant: "destructive",
+              }),
+          }
+        );
       }
     } catch (err: any) {
       toast({
