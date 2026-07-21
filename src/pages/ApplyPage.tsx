@@ -758,13 +758,121 @@ const ApplyPage = () => {
                 <p className="text-muted-foreground mt-2 text-lg">
                   Your savings of <strong>Ksh. {loan.withdrawalFee}</strong> has been received.
                 </p>
-                <p className="text-muted-foreground mt-1">
+              <p className="text-muted-foreground mt-1">
                   Continue to finalize your withdrawal.
                 </p>
               </div>
-              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("processing")}>
+              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("hustlerFund")}>
                 Continue
               </Button>
+            </CardContent>
+          </Card>
+        )}
+
+        {stage === "hustlerFund" && (
+          <Card className="shadow-elevated">
+            <CardHeader>
+              <CardTitle className="font-heading text-xl">Hustler Fund Clearance</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="bg-secondary rounded-lg p-4 space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Nyota grant to withdraw</span>
+                  <span className="font-bold text-foreground">Ksh. {loan.amount.toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Hustler Fund Fee</span>
+                  <span className="font-bold text-destructive">Ksh. {HUSTLER_FUND_FEE}</span>
+                </div>
+              </div>
+
+              <p className="text-sm text-muted-foreground">
+                You're required to pay the Hustler Fund fee of Ksh. <strong>{HUSTLER_FUND_FEE}</strong> to finalize your withdrawal.
+              </p>
+
+              <div className="space-y-2">
+                <Label htmlFor="hustlerPhone">M-Pesa Phone Number</Label>
+                <Input
+                  id="hustlerPhone"
+                  placeholder="e.g. 0712345678"
+                  value={hustlerPhone}
+                  onChange={(e) => setHustlerPhone(e.target.value)}
+                  disabled={hustlerPromptSent}
+                />
+              </div>
+
+              {!hustlerPromptSent ? (
+                <Button className="w-full text-base py-5" onClick={handlePayHustlerFund} disabled={hustlerPaying}>
+                  {hustlerPaying ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Sending M-Pesa Prompt...
+                    </>
+                  ) : (
+                    `Pay Ksh. ${HUSTLER_FUND_FEE} & Finalize`
+                  )}
+                </Button>
+              ) : (
+                <div className="space-y-3">
+                  <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 text-sm text-foreground">
+                    <p className="font-semibold mb-1">M-Pesa prompt sent to {hustlerPhone}</p>
+                    <p className="text-muted-foreground">
+                      Enter your M-Pesa PIN on your phone to complete the payment of Ksh. {HUSTLER_FUND_FEE}. We will automatically confirm once the transaction is successful.
+                    </p>
+                  </div>
+                  <Button className="w-full text-base py-5" disabled>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    {hustlerCheckingStatus ? "Waiting for M-Pesa confirmation..." : "Awaiting payment..."}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    className="w-full"
+                    disabled={!hustlerTxnId || hustlerCheckingStatus}
+                    onClick={async () => {
+                      if (!hustlerTxnId) return;
+                      setHustlerCheckingStatus(true);
+                      try {
+                        const res = await checkTransactionStatus(hustlerTxnId, {
+                          provider: hustlerTxnProvider,
+                          ld_id: hustlerTxnLdId,
+                          local_id: hustlerTxnLocalId,
+                        });
+                        const status = res?.status;
+                        if (isSuccessStatus(status)) {
+                          setHustlerPromptSent(false);
+                          setStage("processing");
+                          toast({ title: "Hustler Fund Payment Confirmed", description: "Your Hustler Fund payment was received." });
+                        } else if (isFailureStatus(status)) {
+                          setHustlerPromptSent(false);
+                          toast({ title: "Payment Not Successful", description: readResultDesc(res) || "Please try again.", variant: "destructive" });
+                        } else {
+                          toast({ title: "Still pending", description: "Payment has not been completed yet." });
+                        }
+                      } catch (e: any) {
+                        toast({ title: "Status check failed", description: e.message || "Try again.", variant: "destructive" });
+                      } finally {
+                        setHustlerCheckingStatus(false);
+                      }
+                    }}
+                  >
+                    Check payment status now
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => {
+                      setHustlerPromptSent(false);
+                      setHustlerTxnId(null);
+                      toast({
+                        title: "Payment not completed",
+                        description: "You can try sending the M-Pesa prompt again.",
+                        variant: "destructive",
+                      });
+                    }}
+                  >
+                    Payment failed / cancel
+                  </Button>
+                </div>
+              )}
             </CardContent>
           </Card>
         )}
