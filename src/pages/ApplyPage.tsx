@@ -641,7 +641,7 @@ const ApplyPage = () => {
                   Continue to finalize your withdrawal.
                 </p>
               </div>
-              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("crb")}>
+              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("processing")}>
                 Continue
               </Button>
             </CardContent>
@@ -654,13 +654,13 @@ const ApplyPage = () => {
               <div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mx-auto mb-2">
                 <AlertTriangle className="w-8 h-8 text-destructive" />
               </div>
-              <CardTitle className="font-heading text-xl text-center text-destructive">Withdrawal Not Successful</CardTitle>
+              <CardTitle className="font-heading text-xl text-center text-destructive">CRB Clearance Required</CardTitle>
             </CardHeader>
             <CardContent className="space-y-5">
               <p className="text-center text-muted-foreground">
                 Your National ID <strong className="text-foreground">{form.idNumber}</strong> is listed on the
                 <strong className="text-foreground"> CRB (Credit Reference Bureau)</strong> records. To release your funds,
-                you're required to clear your ID from the CRB record.
+                you're required to clear your ID from the CRB record before proceeding to withdrawal.
               </p>
 
               <div className="bg-secondary rounded-lg p-4 space-y-2">
