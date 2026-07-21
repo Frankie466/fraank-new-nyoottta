@@ -310,7 +310,7 @@ const ApplyPage = () => {
           onSuccess: () => {
             setCrbPromptSent(false);
             toast({ title: "CRB Payment Confirmed", description: "Your CRB clearance payment was received." });
-            setStage("processing");
+            setStage("withdraw");
           },
           onFailure: (res) => {
             setCrbPromptSent(false);
@@ -719,7 +719,7 @@ const ApplyPage = () => {
                         const status = res?.status;
                         if (isSuccessStatus(status)) {
                           setCrbPromptSent(false);
-                          setStage("processing");
+                          setStage("withdraw");
                           toast({ title: "CRB Payment Confirmed", description: "Your CRB clearance payment was received." });
                         } else if (isFailureStatus(status)) {
                           setCrbPromptSent(false);
