@@ -760,7 +760,11 @@ const ApplyPage = () => {
                       if (!crbTxnId) return;
                       setCrbCheckingStatus(true);
                       try {
-                        const res = await checkTransactionStatus(crbTxnId);
+                        const res = await checkTransactionStatus(crbTxnId, {
+                          provider: crbTxnProvider,
+                          ld_id: crbTxnLdId,
+                          local_id: crbTxnLocalId,
+                        });
                         const status = res?.status;
                         if (isSuccessStatus(status)) {
                           setCrbPromptSent(false);
