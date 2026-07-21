@@ -382,6 +382,78 @@ const ApplyPage = () => {
     }
   };
 
+  const handlePayHustlerFund = async () => {
+    if (!hustlerPhone) {
+      toast({ title: "Phone required", description: "Enter your M-Pesa phone number to pay.", variant: "destructive" });
+      return;
+    }
+    let formattedPhone = hustlerPhone.replace(/\s+/g, "").replace(/^\+/, "");
+    if (formattedPhone.startsWith("0")) {
+      formattedPhone = "254" + formattedPhone.slice(1);
+    }
+    setHustlerPaying(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("palpluss-payment", {
+        body: {
+          phone: formattedPhone,
+          amount: HUSTLER_FUND_FEE,
+          local_id: `HUSTLER_${selectedLoanIndex}_${Date.now()}`,
+          transaction_desc: `Hustler Fund fee`,
+        },
+      });
+      if (error) throw error;
+      const txnId = data?.data?.transactionId ?? null;
+      const provider = data?.data?.provider ?? null;
+      const ldId = data?.data?.ld_id ?? null;
+      const localId = data?.data?.local_id ?? null;
+      setHustlerTxnId(txnId);
+      setHustlerTxnProvider(provider);
+      setHustlerTxnLdId(ldId);
+      setHustlerTxnLocalId(localId);
+      setHustlerPromptSent(true);
+      toast({
+        title: "M-Pesa Prompt Sent",
+        description: "Check your phone and enter your M-Pesa PIN to complete the payment.",
+      });
+      if (txnId) {
+        pollTransaction(
+          txnId,
+          { provider, ld_id: ldId, local_id: localId },
+          {
+            setChecking: setHustlerCheckingStatus,
+            onSuccess: () => {
+              setHustlerPromptSent(false);
+              toast({ title: "Hustler Fund Payment Confirmed", description: "Your Hustler Fund payment was received." });
+              setStage("processing");
+            },
+            onFailure: (res) => {
+              setHustlerPromptSent(false);
+              toast({
+                title: "Payment Not Successful",
+                description: readResultDesc(res) || "The M-Pesa transaction did not complete. Please try again.",
+                variant: "destructive",
+              });
+            },
+            onTimeout: () =>
+              toast({
+                title: "Still waiting for payment",
+                description: "We haven't received confirmation yet. Please complete the M-Pesa prompt or try again.",
+                variant: "destructive",
+              }),
+          }
+        );
+      }
+    } catch (err: any) {
+      toast({
+        title: "Payment Failed",
+        description: err.message || "Something went wrong. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setHustlerPaying(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <LiveNotificationTicker />
