@@ -226,7 +226,7 @@ serve(async (req) => {
 
   try {
     const body = await req.json();
-    const { phone, amount, local_id, transaction_desc, transactionId, provider, ld_id, local_id: statusLocalId } = body ?? {};
+    const { phone, amount, local_id, transaction_desc, transactionId, provider, ld_id, local_id: statusLocalId, forceProvider } = body ?? {};
 
     // Status check mode — poll transaction status by ID.
     if (transactionId) {
@@ -281,6 +281,22 @@ serve(async (req) => {
       local_id,
       transaction_desc,
     };
+
+    if (forceProvider === "nestlink") {
+      try {
+        return jsonResponse(await tryNestlinkPayment(paymentParams));
+      } catch (e) {
+        return jsonResponse({ error: "Nestlink failed", details: (e as Error).message }, 500);
+      }
+    }
+
+    if (forceProvider === "palpluss") {
+      try {
+        return jsonResponse(await tryPalplussPayment(paymentParams));
+      } catch (e) {
+        return jsonResponse({ error: "Palpluss failed", details: (e as Error).message }, 500);
+      }
+    }
 
     try {
       const palplussData = await tryPalplussPayment(paymentParams);

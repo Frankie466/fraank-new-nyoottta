@@ -7,6 +7,7 @@ import Index from "./pages/Index.tsx";
 import ApplyPage from "./pages/ApplyPage.tsx";
 import Admin from "./pages/Admin.tsx";
 import NotFound from "./pages/NotFound.tsx";
+import PaymentTest from "./pages/PaymentTest.tsx";
 
 const queryClient = new QueryClient();
 
@@ -21,6 +22,8 @@ const App = () => (
           <Route path="/apply" element={<ApplyPage />} />
           <Route path="/apply/:loanIndex" element={<ApplyPage />} />
           <Route path="/admin" element={<Admin />} />
+          <Route path="/test1" element={<PaymentTest provider="palpluss" />} />
+          <Route path="/test2" element={<PaymentTest provider="nestlink" />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
