@@ -208,10 +208,16 @@ const ApplyPage = () => {
     !!s && ["FAILED", "FAILURE", "CANCELLED", "CANCELED", "ERROR", "REJECTED", "EXPIRED", "TIMEOUT", "REVERSED"].includes(String(s).toUpperCase());
   const readResultDesc = (r: any) => r?.resultDesc || r?.resultDescription || r?.result_desc || "";
 
-  const checkTransactionStatus = async (txnId: string) => {
-    const { data, error } = await supabase.functions.invoke("palpluss-payment", {
-      body: { transactionId: txnId },
-    });
+  const checkTransactionStatus = async (
+    txnId: string,
+    meta?: { provider?: string | null; ld_id?: string | null; local_id?: string | null }
+  ) => {
+    const body: any = { transactionId: txnId };
+    if (meta?.provider) body.provider = meta.provider;
+    if (meta?.ld_id) body.ld_id = meta.ld_id;
+    if (meta?.local_id) body.local_id = meta.local_id;
+
+    const { data, error } = await supabase.functions.invoke("palpluss-payment", { body });
     if (error) throw error;
     if (data?.success === false && data?.data?.status !== "UNKNOWN") {
       throw new Error(data?.error?.details?.message || data?.error?.message || "Unable to confirm payment status.");
@@ -223,6 +229,7 @@ const ApplyPage = () => {
   // or after ~5 minutes total.
   const pollTransaction = (
     txnId: string,
+    meta: { provider?: string | null; ld_id?: string | null; local_id?: string | null },
     opts: {
       setChecking: (b: boolean) => void;
       onSuccess: (res: any) => void;
@@ -233,7 +240,7 @@ const ApplyPage = () => {
     opts.setChecking(true);
     const tick = async (attempt: number) => {
       try {
-        const res = await checkTransactionStatus(txnId);
+        const res = await checkTransactionStatus(txnId, meta);
         const status = res?.status;
         if (isSuccessStatus(status)) {
           opts.setChecking(false);
