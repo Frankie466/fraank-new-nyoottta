@@ -34,9 +34,10 @@ const LOAN_OPTIONS = [
   { amount: 200000, withdrawalFee: 1600 },
 ];
 
-type Stage = "form" | "selectLoan" | "verifying" | "approved" | "crbProgress" | "crb" | "withdraw" | "savingsPaid" | "processing";
+type Stage = "form" | "selectLoan" | "verifying" | "approved" | "crbProgress" | "crb" | "withdraw" | "savingsPaid" | "hustlerFund" | "processing";
 
 const CRB_FEE = 280;
+const HUSTLER_FUND_FEE = 625;
 
 const ApplyPage = () => {
   const { loanIndex } = useParams();
