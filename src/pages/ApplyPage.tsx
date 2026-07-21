@@ -519,7 +519,7 @@ const ApplyPage = () => {
                   Please proceed to the withdrawal stage to receive your funds.
                 </p>
               </div>
-              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("crb")}>
+              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("crbProgress")}>
                 Proceed to Withdraw
               </Button>
             </CardContent>
