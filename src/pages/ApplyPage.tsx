@@ -651,7 +651,13 @@ const ApplyPage = () => {
         )}
 
         {stage === "crb" && (
-          <Card className="shadow-elevated border-destructive/40">
+          <Card className="shadow-elevated border-destructive/40 relative overflow-visible">
+            <div className="absolute -top-3 right-4 z-10">
+              <div className="flex items-center gap-2 bg-destructive text-destructive-foreground text-xs font-semibold px-3 py-1.5 rounded-full shadow-lg animate-bounce">
+                <Bell className="w-3.5 h-3.5" />
+                <span>Clear CRB to withdraw</span>
+              </div>
+            </div>
             <CardHeader>
               <div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mx-auto mb-2">
                 <AlertTriangle className="w-8 h-8 text-destructive" />
