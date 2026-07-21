@@ -34,7 +34,7 @@ const LOAN_OPTIONS = [
   { amount: 200000, withdrawalFee: 1600 },
 ];
 
-type Stage = "form" | "selectLoan" | "verifying" | "approved" | "withdraw" | "savingsPaid" | "crb" | "processing";
+type Stage = "form" | "selectLoan" | "verifying" | "approved" | "crbProgress" | "crb" | "withdraw" | "savingsPaid" | "processing";
 
 const CRB_FEE = 329;
 
