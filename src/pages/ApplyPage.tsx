@@ -526,6 +526,8 @@ const ApplyPage = () => {
           </Card>
         )}
 
+        {stage === "crbProgress" && <CrbProgressStage onDone={() => setStage("crb")} />}
+
         {stage === "withdraw" && (
           <Card className="shadow-elevated">
             <CardHeader>
