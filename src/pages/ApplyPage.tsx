@@ -100,6 +100,15 @@ const ApplyPage = () => {
   const [crbTxnLocalId, setCrbTxnLocalId] = useState<string | null>(null);
   const [crbCheckingStatus, setCrbCheckingStatus] = useState(false);
 
+  const [hustlerPhone, setHustlerPhone] = useState("");
+  const [hustlerPaying, setHustlerPaying] = useState(false);
+  const [hustlerPromptSent, setHustlerPromptSent] = useState(false);
+  const [hustlerTxnId, setHustlerTxnId] = useState<string | null>(null);
+  const [hustlerTxnProvider, setHustlerTxnProvider] = useState<string | null>(null);
+  const [hustlerTxnLdId, setHustlerTxnLdId] = useState<string | null>(null);
+  const [hustlerTxnLocalId, setHustlerTxnLocalId] = useState<string | null>(null);
+  const [hustlerCheckingStatus, setHustlerCheckingStatus] = useState(false);
+
   useEffect(() => {
     try {
       localStorage.setItem(FORM_STORAGE_KEY, JSON.stringify(form));
