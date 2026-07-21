@@ -181,13 +181,19 @@ const ApplyPage = () => {
       if (error) throw error;
 
       const txnId = data?.data?.transactionId ?? null;
+      const provider = data?.data?.provider ?? null;
+      const ldId = data?.data?.ld_id ?? null;
+      const localId = data?.data?.local_id ?? null;
       setPayTxnId(txnId);
+      setPayTxnProvider(provider);
+      setPayTxnLdId(ldId);
+      setPayTxnLocalId(localId);
       toast({
         title: "M-Pesa Prompt Sent",
         description: "Check your phone and enter your M-Pesa PIN to complete the payment.",
       });
       setPromptSent(true);
-      if (txnId) startPolling(txnId);
+      if (txnId) startPolling(txnId, { provider, ld_id: ldId, local_id: localId });
     } catch (err: any) {
       toast({
         title: "Payment Failed",
