@@ -619,7 +619,11 @@ const ApplyPage = () => {
                       if (!payTxnId) return;
                       setCheckingStatus(true);
                       try {
-                        const res = await checkTransactionStatus(payTxnId);
+                        const res = await checkTransactionStatus(payTxnId, {
+                          provider: payTxnProvider,
+                          ld_id: payTxnLdId,
+                          local_id: payTxnLocalId,
+                        });
                         const status = res?.status;
                         if (isSuccessStatus(status)) {
                           setPromptSent(false);
