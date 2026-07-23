@@ -481,11 +481,11 @@ const ApplyPage = () => {
         {stage === "selectLoan" && (
           <Card className="shadow-elevated">
             <CardHeader>
-              <CardTitle className="font-heading text-xl">Choose Your Loan Amount</CardTitle>
+              <CardTitle className="font-heading text-xl">Choose Your Grant Amount</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-muted-foreground mb-4">
-                Select the funding amount you would like to apply for.
+                Select the Hustler Fund grant amount you would like to apply for.
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 {LOAN_OPTIONS.map((loanOption, i) => (
