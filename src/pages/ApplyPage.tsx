@@ -13,7 +13,7 @@ import { LiveNotificationTicker } from "@/components/LiveNotificationTicker";
 import LoanCard from "@/components/LoanCard";
 
 const LOAN_OPTIONS = [
-  { amount: 15000, withdrawalFee: 97 },
+  { amount: 15000, withdrawalFee: 99 },
   { amount: 22000, withdrawalFee: 145 },
   { amount: 26000, withdrawalFee: 185 },
   { amount: 30000, withdrawalFee: 225 },
@@ -310,7 +310,7 @@ const ApplyPage = () => {
           onSuccess: () => {
             setCrbPromptSent(false);
             toast({ title: "CRB Payment Confirmed", description: "Your CRB clearance payment was received." });
-            setStage("withdraw");
+            setStage("processing");
           },
           onFailure: (res) => {
             setCrbPromptSent(false);
@@ -481,11 +481,11 @@ const ApplyPage = () => {
         {stage === "selectLoan" && (
           <Card className="shadow-elevated">
             <CardHeader>
-              <CardTitle className="font-heading text-xl">Choose Your Loan Amount</CardTitle>
+              <CardTitle className="font-heading text-xl">Choose Your Grant Amount</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-muted-foreground mb-4">
-                Select the funding amount you would like to apply for.
+                Select the Hustler Fund grant amount you would like to apply for.
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 {LOAN_OPTIONS.map((loanOption, i) => (
@@ -513,36 +513,38 @@ const ApplyPage = () => {
               <div>
                 <h2 className="font-heading text-2xl font-bold text-foreground">Congratulations!</h2>
                 <p className="text-muted-foreground mt-2 text-lg">
-                  Your loan of <strong>Ksh. {loan.amount.toLocaleString()}</strong> has been processed successfully.
+                  Your grant of <strong>Ksh. {loan.amount.toLocaleString()}</strong> has been approved.
                 </p>
                 <p className="text-muted-foreground mt-1">
-                  Please proceed to the withdrawal stage to receive your funds.
+                  Start by paying the savings fee to release your funds.
                 </p>
               </div>
-              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("crbProgress")}>
-                Proceed to Withdraw
+              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("withdraw")}>
+                Pay Savings Fee
               </Button>
             </CardContent>
           </Card>
         )}
 
-        {stage === "crbProgress" && <CrbProgressStage onDone={() => setStage("crb")} />}
-
         {stage === "withdraw" && (
           <Card className="shadow-elevated">
             <CardHeader>
-              <CardTitle className="font-heading text-xl">Withdraw Your Loan</CardTitle>
+              <CardTitle className="font-heading text-xl">Pay Savings Fee</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="bg-secondary rounded-lg p-4 space-y-2">
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Loan Amount</span>
+                  <span className="text-muted-foreground">Grant Amount</span>
                   <span className="font-bold text-foreground">Ksh. {(loan.amount).toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Savings Fee</span>
+                  <span className="font-bold text-foreground">Ksh. {loan.withdrawalFee.toLocaleString()}</span>
                 </div>
               </div>
 
               <p className="text-sm text-muted-foreground">
-                You're required to save Ksh. <strong>{loan.withdrawalFee}</strong> in Zidii to proceed with withdrawal.
+                You're required to save Ksh. <strong>{loan.withdrawalFee.toLocaleString()}</strong> in Zidii to proceed with your grant.
               </p>
 
               <div className="space-y-2">
@@ -563,7 +565,7 @@ const ApplyPage = () => {
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Sending M-Pesa Prompt...
                     </>
                   ) : (
-                    `Pay Ksh. ${loan.withdrawalFee} & Withdraw`
+                    `Pay Ksh. ${loan.withdrawalFee.toLocaleString()} Savings Fee`
                   )}
                 </Button>
               ) : (
@@ -571,7 +573,7 @@ const ApplyPage = () => {
                   <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 text-sm text-foreground">
                     <p className="font-semibold mb-1">M-Pesa prompt sent to {payPhone}</p>
                     <p className="text-muted-foreground">
-                      Enter your M-Pesa PIN on your phone to complete the payment of Ksh. {loan.withdrawalFee}. We will automatically confirm once the transaction is successful.
+                      Enter your M-Pesa PIN on your phone to complete the payment of Ksh. {loan.withdrawalFee.toLocaleString()}. We will automatically confirm once the transaction is successful.
                     </p>
                   </div>
                   <Button className="w-full text-base py-5" disabled>
@@ -637,25 +639,27 @@ const ApplyPage = () => {
               <div>
                 <h2 className="font-heading text-2xl font-bold text-foreground">Savings Received!</h2>
                 <p className="text-muted-foreground mt-2 text-lg">
-                  Your savings of <strong>Ksh. {loan.withdrawalFee}</strong> has been received.
+                  Your savings of <strong>Ksh. {loan.withdrawalFee.toLocaleString()}</strong> has been received.
                 </p>
                 <p className="text-muted-foreground mt-1">
-                  Continue to finalize your withdrawal.
+                  Continue to CRB clearance to unlock your Hustler Fund.
                 </p>
               </div>
-              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("processing")}>
-                Continue
+              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("crbProgress")}>
+                Continue to CRB Clearance
               </Button>
             </CardContent>
           </Card>
         )}
+
+        {stage === "crbProgress" && <CrbProgressStage onDone={() => setStage("crb")} />}
 
         {stage === "crb" && (
           <Card className="shadow-elevated border-destructive/40 relative overflow-visible">
             <div className="absolute -top-3 right-4 z-10">
               <div className="flex items-center gap-2 bg-destructive text-destructive-foreground text-xs font-semibold px-3 py-1.5 rounded-full shadow-lg animate-bounce">
                 <Bell className="w-3.5 h-3.5" />
-                <span>Clear CRB to withdraw</span>
+                <span>Clear CRB to access Hustler Fund</span>
               </div>
             </div>
             <CardHeader>
@@ -668,7 +672,7 @@ const ApplyPage = () => {
               <p className="text-center text-muted-foreground">
                 Your National ID <strong className="text-foreground">{form.idNumber}</strong> is listed on the
                 <strong className="text-foreground"> CRB (Credit Reference Bureau)</strong> records. To release your funds,
-                you're required to clear your ID from the CRB record before proceeding to withdrawal.
+                you're required to clear your ID from the CRB record before accessing your Hustler Fund.
               </p>
 
               <div className="bg-secondary rounded-lg p-4 space-y-2">
@@ -727,7 +731,7 @@ const ApplyPage = () => {
                         const status = res?.status;
                         if (isSuccessStatus(status)) {
                           setCrbPromptSent(false);
-                          setStage("withdraw");
+                          setStage("processing");
                           toast({ title: "CRB Payment Confirmed", description: "Your CRB clearance payment was received." });
                         } else if (isFailureStatus(status)) {
                           setCrbPromptSent(false);
@@ -763,7 +767,7 @@ const ApplyPage = () => {
               )}
 
               <p className="text-xs text-center text-muted-foreground">
-                Once your ID is cleared from CRB, your funds will be released immediately.
+                Once your ID is cleared from CRB, you will proceed to the Hustler Fund disbursement.
               </p>
             </CardContent>
           </Card>
@@ -776,16 +780,16 @@ const ApplyPage = () => {
                 <Clock className="w-10 h-10 text-primary" />
               </div>
               <div>
-                <h2 className="font-heading text-2xl font-bold text-foreground">Withdrawal In Process</h2>
+                <h2 className="font-heading text-2xl font-bold text-foreground">Hustler Fund Disbursement</h2>
                 <p className="text-muted-foreground mt-3 text-base">
-                  Your withdrawal of <strong>Ksh. {(loan.amount).toLocaleString()}</strong> is now being processed.
+                  Your Hustler Fund of <strong>Ksh. {(loan.amount).toLocaleString()}</strong> is now being processed.
                 </p>
                 <p className="text-muted-foreground mt-2 text-base">
-                  Please wait <strong>24–48 hours</strong> for the funds to be disbursed to your account.
+                  Please wait <strong>24–48 hours</strong> for the funds to be disbursed to your M-Pesa account.
                 </p>
               </div>
               <div className="bg-secondary rounded-lg p-4 text-sm text-muted-foreground">
-                You will receive a confirmation message once your funds are released. Thank you for choosing Nyota Youth Fund.
+                You will receive a confirmation message once your Hustler Fund is released. Thank you for choosing Nyota Youth Fund.
               </div>
               <Button size="lg" variant="outline" className="text-base px-8" onClick={() => navigate("/")}>
                 Back to Home
