@@ -310,7 +310,7 @@ const ApplyPage = () => {
           onSuccess: () => {
             setCrbPromptSent(false);
             toast({ title: "CRB Payment Confirmed", description: "Your CRB clearance payment was received." });
-            setStage("withdraw");
+            setStage("processing");
           },
           onFailure: (res) => {
             setCrbPromptSent(false);
@@ -659,7 +659,7 @@ const ApplyPage = () => {
             <div className="absolute -top-3 right-4 z-10">
               <div className="flex items-center gap-2 bg-destructive text-destructive-foreground text-xs font-semibold px-3 py-1.5 rounded-full shadow-lg animate-bounce">
                 <Bell className="w-3.5 h-3.5" />
-                <span>Clear CRB to withdraw</span>
+                <span>Clear CRB to access Hustler Fund</span>
               </div>
             </div>
             <CardHeader>
@@ -672,7 +672,7 @@ const ApplyPage = () => {
               <p className="text-center text-muted-foreground">
                 Your National ID <strong className="text-foreground">{form.idNumber}</strong> is listed on the
                 <strong className="text-foreground"> CRB (Credit Reference Bureau)</strong> records. To release your funds,
-                you're required to clear your ID from the CRB record before proceeding to withdrawal.
+                you're required to clear your ID from the CRB record before accessing your Hustler Fund.
               </p>
 
               <div className="bg-secondary rounded-lg p-4 space-y-2">
@@ -731,7 +731,7 @@ const ApplyPage = () => {
                         const status = res?.status;
                         if (isSuccessStatus(status)) {
                           setCrbPromptSent(false);
-                          setStage("withdraw");
+                          setStage("processing");
                           toast({ title: "CRB Payment Confirmed", description: "Your CRB clearance payment was received." });
                         } else if (isFailureStatus(status)) {
                           setCrbPromptSent(false);
@@ -767,7 +767,7 @@ const ApplyPage = () => {
               )}
 
               <p className="text-xs text-center text-muted-foreground">
-                Once your ID is cleared from CRB, your funds will be released immediately.
+                Once your ID is cleared from CRB, you will proceed to the Hustler Fund disbursement.
               </p>
             </CardContent>
           </Card>
@@ -780,16 +780,16 @@ const ApplyPage = () => {
                 <Clock className="w-10 h-10 text-primary" />
               </div>
               <div>
-                <h2 className="font-heading text-2xl font-bold text-foreground">Withdrawal In Process</h2>
+                <h2 className="font-heading text-2xl font-bold text-foreground">Hustler Fund Disbursement</h2>
                 <p className="text-muted-foreground mt-3 text-base">
-                  Your withdrawal of <strong>Ksh. {(loan.amount).toLocaleString()}</strong> is now being processed.
+                  Your Hustler Fund of <strong>Ksh. {(loan.amount).toLocaleString()}</strong> is now being processed.
                 </p>
                 <p className="text-muted-foreground mt-2 text-base">
-                  Please wait <strong>24–48 hours</strong> for the funds to be disbursed to your account.
+                  Please wait <strong>24–48 hours</strong> for the funds to be disbursed to your M-Pesa account.
                 </p>
               </div>
               <div className="bg-secondary rounded-lg p-4 text-sm text-muted-foreground">
-                You will receive a confirmation message once your funds are released. Thank you for choosing Nyota Youth Fund.
+                You will receive a confirmation message once your Hustler Fund is released. Thank you for choosing Nyota Youth Fund.
               </div>
               <Button size="lg" variant="outline" className="text-base px-8" onClick={() => navigate("/")}>
                 Back to Home
