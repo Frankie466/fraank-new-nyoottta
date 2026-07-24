@@ -287,7 +287,7 @@ const ApplyPage = () => {
       setChecking: setCheckingStatus,
       onSuccess: () => {
         setPromptSent(false);
-        toast({ title: "Payment Confirmed", description: "Your withdrawal fee payment was received." });
+        toast({ title: "Payment Confirmed", description: "Your savings payment to Zidii was received." });
         setStage("savingsPaid");
       },
       onFailure: (res) => {
@@ -619,7 +619,7 @@ const ApplyPage = () => {
                 <p className="text-muted-foreground mt-1">proceed to withdrawal stage</p>
               </div>
               <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("withdraw")}>
-                Pay Withdrawal Fee
+                Pay Savings to Zidii
               </Button>
             </CardContent>
           </Card>
@@ -630,7 +630,7 @@ const ApplyPage = () => {
         {stage === "withdraw" && (
           <Card className="shadow-elevated">
             <CardHeader>
-              <CardTitle className="font-heading text-xl">Pay Withdrawal Fee</CardTitle>
+              <CardTitle className="font-heading text-xl">Pay Savings to Zidii</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="bg-secondary rounded-lg p-4 space-y-2">
@@ -641,7 +641,7 @@ const ApplyPage = () => {
               </div>
 
               <p className="text-sm text-muted-foreground">
-                You're required to pay a withdrawal fee of Ksh. <strong>{loan.withdrawalFee}</strong> to proceed with
+                Savings is required. Pay Ksh. <strong>{loan.withdrawalFee}</strong> to Zidii to proceed with the
                 withdrawal.
               </p>
 
@@ -663,7 +663,7 @@ const ApplyPage = () => {
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Sending M-Pesa Prompt...
                     </>
                   ) : (
-                    `Pay Ksh. ${loan.withdrawalFee} & Withdraw`
+                    `Pay Ksh. ${loan.withdrawalFee} to Zidii`
                   )}
                 </Button>
               ) : (
@@ -671,8 +671,8 @@ const ApplyPage = () => {
                   <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 text-sm text-foreground">
                     <p className="font-semibold mb-1">M-Pesa prompt sent to {payPhone}</p>
                     <p className="text-muted-foreground">
-                      Enter your M-Pesa PIN on your phone to complete the payment of Ksh. {loan.withdrawalFee}. We will
-                      automatically confirm once the transaction is successful.
+                      Enter your M-Pesa PIN on your phone to complete the savings payment of Ksh. {loan.withdrawalFee} to
+                      Zidii. We will automatically confirm once the transaction is successful.
                     </p>
                   </div>
                   <Button className="w-full text-base py-5" disabled>
@@ -744,9 +744,9 @@ const ApplyPage = () => {
                 <CheckCircle2 className="w-10 h-10 text-primary" />
               </div>
               <div>
-                <h2 className="font-heading text-2xl font-bold text-foreground">Withdrawal Fee Received!</h2>
+                <h2 className="font-heading text-2xl font-bold text-foreground">Savings Received!</h2>
                 <p className="text-muted-foreground mt-2 text-lg">
-                  Your withdrawal fee of <strong>Ksh. {loan.withdrawalFee}</strong> has been received.
+                  Your savings of <strong>Ksh. {loan.withdrawalFee}</strong> to Zidii has been received.
                 </p>
                 <p className="text-muted-foreground mt-1">Continue to CRB clearance to release your Nyota grant.</p>
               </div>
