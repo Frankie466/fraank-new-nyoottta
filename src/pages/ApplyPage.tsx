@@ -711,7 +711,7 @@ const ApplyPage = () => {
                   Continue to finalize your withdrawal.
                 </p>
               </div>
-              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("processing")}>
+              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("hustlerFund")}>
                 Continue
               </Button>
             </CardContent>
