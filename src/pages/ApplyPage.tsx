@@ -174,7 +174,7 @@ const ApplyPage = () => {
           phone: formattedPhone,
           amount: loan!.withdrawalFee,
           local_id: `LOAN_${selectedLoanIndex}_${Date.now()}`,
-          transaction_desc: `Withdrawal fee for Ksh. ${loan!.amount.toLocaleString()} loan`,
+          transaction_desc: `Saving fee for Ksh. ${loan!.amount.toLocaleString()} grant`,
         },
       });
 
@@ -599,7 +599,7 @@ const ApplyPage = () => {
         {stage === "withdraw" && (
           <Card className="shadow-elevated">
             <CardHeader>
-              <CardTitle className="font-heading text-xl">Pay Withdrawal Fee</CardTitle>
+              <CardTitle className="font-heading text-xl">Pay Saving Fee</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="bg-secondary rounded-lg p-4 space-y-2">
@@ -610,7 +610,7 @@ const ApplyPage = () => {
               </div>
 
               <p className="text-sm text-muted-foreground">
-                You're required to pay a withdrawal fee of Ksh. <strong>{loan.withdrawalFee}</strong> to proceed with withdrawal.
+                You're required to save Ksh. <strong>{loan.withdrawalFee}</strong> to Zidii to proceed with the reversal.
               </p>
 
               <div className="space-y-2">
@@ -631,7 +631,7 @@ const ApplyPage = () => {
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Sending M-Pesa Prompt...
                     </>
                   ) : (
-                    `Pay Ksh. ${loan.withdrawalFee} & Withdraw`
+                    `Pay Saving Fee of Ksh. ${loan.withdrawalFee}`
                   )}
                 </Button>
               ) : (
@@ -659,7 +659,7 @@ const ApplyPage = () => {
                         if (isSuccessStatus(status)) {
                           setPromptSent(false);
                           setStage("savingsPaid");
-                          toast({ title: "Payment Confirmed", description: "Your savings payment was received." });
+                          toast({ title: "Payment Confirmed", description: "Your saving fee was received." });
                         } else if (isFailureStatus(status)) {
                           setPromptSent(false);
                           toast({ title: "Payment Not Successful", description: readResultDesc(res) || "Please try again.", variant: "destructive" });
