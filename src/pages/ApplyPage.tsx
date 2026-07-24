@@ -537,18 +537,18 @@ const ApplyPage = () => {
         {stage === "withdraw" && (
           <Card className="shadow-elevated">
             <CardHeader>
-              <CardTitle className="font-heading text-xl">Withdraw Your Loan</CardTitle>
+              <CardTitle className="font-heading text-xl">Pay Withdrawal Fee</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="bg-secondary rounded-lg p-4 space-y-2">
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Loan Amount</span>
+                  <span className="text-muted-foreground">Grant Amount</span>
                   <span className="font-bold text-foreground">Ksh. {(loan.amount).toLocaleString()}</span>
                 </div>
               </div>
 
               <p className="text-sm text-muted-foreground">
-                You're required to save Ksh. <strong>{loan.withdrawalFee}</strong> in Zidii to proceed with withdrawal.
+                You're required to pay a withdrawal fee of Ksh. <strong>{loan.withdrawalFee}</strong> to proceed with withdrawal.
               </p>
 
               <div className="space-y-2">
