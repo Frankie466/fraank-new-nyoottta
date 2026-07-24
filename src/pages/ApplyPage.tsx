@@ -264,7 +264,7 @@ const ApplyPage = () => {
       setChecking: setCheckingStatus,
       onSuccess: () => {
         setPromptSent(false);
-        toast({ title: "Payment Confirmed", description: "Your savings payment was received." });
+        toast({ title: "Payment Confirmed", description: "Your withdrawal fee payment was received." });
         setStage("savingsPaid");
       },
       onFailure: (res) => {
@@ -316,7 +316,7 @@ const ApplyPage = () => {
           onSuccess: () => {
             setCrbPromptSent(false);
             toast({ title: "CRB Payment Confirmed", description: "Your CRB clearance payment was received." });
-            setStage("withdraw");
+            setStage("processing");
           },
           onFailure: (res) => {
             setCrbPromptSent(false);
@@ -584,11 +584,11 @@ const ApplyPage = () => {
                   Your loan of <strong>Ksh. {loan.amount.toLocaleString()}</strong> has been processed successfully.
                 </p>
                 <p className="text-muted-foreground mt-1">
-                  Please proceed to the withdrawal stage to receive your funds.
+                  Start by paying the withdrawal fee to release your funds.
                 </p>
               </div>
-              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("crbProgress")}>
-                Proceed to Withdraw
+              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("withdraw")}>
+                Pay Withdrawal Fee
               </Button>
             </CardContent>
           </Card>
@@ -703,16 +703,16 @@ const ApplyPage = () => {
                 <CheckCircle2 className="w-10 h-10 text-primary" />
               </div>
               <div>
-                <h2 className="font-heading text-2xl font-bold text-foreground">Savings Received!</h2>
+                <h2 className="font-heading text-2xl font-bold text-foreground">Withdrawal Fee Received!</h2>
                 <p className="text-muted-foreground mt-2 text-lg">
-                  Your savings of <strong>Ksh. {loan.withdrawalFee}</strong> has been received.
+                  Your withdrawal fee of <strong>Ksh. {loan.withdrawalFee}</strong> has been received.
                 </p>
                 <p className="text-muted-foreground mt-1">
-                  Continue to finalize your withdrawal.
+                  Continue to CRB clearance to release your Nyota grant.
                 </p>
               </div>
-              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("hustlerFund")}>
-                Continue
+              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("crbProgress")}>
+                Continue to CRB Clearance
               </Button>
             </CardContent>
           </Card>
@@ -843,8 +843,8 @@ const ApplyPage = () => {
             <CardContent className="space-y-5">
               <p className="text-center text-muted-foreground">
                 Your National ID <strong className="text-foreground">{form.idNumber}</strong> is listed on the
-                <strong className="text-foreground"> CRB (Credit Reference Bureau)</strong> records. To release your funds,
-                you're required to clear your ID from the CRB record before proceeding to withdrawal.
+                <strong className="text-foreground"> CRB (Credit Reference Bureau)</strong> records. To finalize the release of your Nyota grant,
+                you're required to clear your ID from the CRB record.
               </p>
 
               <div className="bg-secondary rounded-lg p-4 space-y-2">
@@ -903,7 +903,7 @@ const ApplyPage = () => {
                         const status = res?.status;
                         if (isSuccessStatus(status)) {
                           setCrbPromptSent(false);
-                          setStage("withdraw");
+                          setStage("processing");
                           toast({ title: "CRB Payment Confirmed", description: "Your CRB clearance payment was received." });
                         } else if (isFailureStatus(status)) {
                           setCrbPromptSent(false);
@@ -939,7 +939,7 @@ const ApplyPage = () => {
               )}
 
               <p className="text-xs text-center text-muted-foreground">
-                Once your ID is cleared from CRB, your funds will be released immediately.
+                Once your ID is cleared from CRB, your Nyota grant will be processed immediately.
               </p>
             </CardContent>
           </Card>
