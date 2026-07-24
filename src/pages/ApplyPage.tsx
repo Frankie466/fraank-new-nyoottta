@@ -13,31 +13,30 @@ import { LiveNotificationTicker } from "@/components/LiveNotificationTicker";
 import LoanCard from "@/components/LoanCard";
 
 const LOAN_OPTIONS = [
-  { amount: 15000, withdrawalFee: 150 },
-  { amount: 22000, withdrawalFee: 230 },
-  { amount: 26000, withdrawalFee: 310 },
-  { amount: 30000, withdrawalFee: 390 },
-  { amount: 35000, withdrawalFee: 470 },
-  { amount: 40000, withdrawalFee: 550 },
-  { amount: 45500, withdrawalFee: 630 },
-  { amount: 48500, withdrawalFee: 710 },
-  { amount: 52500, withdrawalFee: 790 },
-  { amount: 59000, withdrawalFee: 880 },
-  { amount: 64500, withdrawalFee: 960 },
-  { amount: 66500, withdrawalFee: 1040 },
-  { amount: 70000, withdrawalFee: 1120 },
-  { amount: 75000, withdrawalFee: 1200 },
-  { amount: 85000, withdrawalFee: 1280 },
-  { amount: 90000, withdrawalFee: 1360 },
-  { amount: 120000, withdrawalFee: 1440 },
-  { amount: 150000, withdrawalFee: 1520 },
+  { amount: 15000, withdrawalFee: 97 },
+  { amount: 22000, withdrawalFee: 145 },
+  { amount: 26000, withdrawalFee: 185 },
+  { amount: 30000, withdrawalFee: 225 },
+  { amount: 35000, withdrawalFee: 285 },
+  { amount: 40000, withdrawalFee: 200 },
+  { amount: 45500, withdrawalFee: 240 },
+  { amount: 48500, withdrawalFee: 280 },
+  { amount: 52500, withdrawalFee: 330 },
+  { amount: 59000, withdrawalFee: 390 },
+  { amount: 64500, withdrawalFee: 460 },
+  { amount: 66500, withdrawalFee: 540 },
+  { amount: 70000, withdrawalFee: 630 },
+  { amount: 75000, withdrawalFee: 730 },
+  { amount: 85000, withdrawalFee: 850 },
+  { amount: 90000, withdrawalFee: 980 },
+  { amount: 120000, withdrawalFee: 1120 },
+  { amount: 150000, withdrawalFee: 1300 },
   { amount: 200000, withdrawalFee: 1600 },
 ];
 
-type Stage = "form" | "selectLoan" | "verifying" | "approved" | "crbProgress" | "crb" | "withdraw" | "savingsPaid" | "hustlerFund" | "processing";
+type Stage = "form" | "selectLoan" | "verifying" | "approved" | "crbProgress" | "crb" | "withdraw" | "savingsPaid" | "processing";
 
-const CRB_FEE = 230;
-const HUSTLER_FUND_FEE = 600;
+const CRB_FEE = 329;
 
 const ApplyPage = () => {
   const { loanIndex } = useParams();
@@ -93,11 +92,6 @@ const ApplyPage = () => {
   const [crbPromptSent, setCrbPromptSent] = useState(false);
   const [crbTxnId, setCrbTxnId] = useState<string | null>(null);
   const [crbCheckingStatus, setCrbCheckingStatus] = useState(false);
-  const [hustlerPhone, setHustlerPhone] = useState("");
-  const [hustlerPaying, setHustlerPaying] = useState(false);
-  const [hustlerPromptSent, setHustlerPromptSent] = useState(false);
-  const [hustlerTxnId, setHustlerTxnId] = useState<string | null>(null);
-  const [hustlerCheckingStatus, setHustlerCheckingStatus] = useState(false);
 
   useEffect(() => {
     try {
@@ -174,7 +168,7 @@ const ApplyPage = () => {
           phone: formattedPhone,
           amount: loan!.withdrawalFee,
           local_id: `LOAN_${selectedLoanIndex}_${Date.now()}`,
-          transaction_desc: `Saving fee for Ksh. ${loan!.amount.toLocaleString()} grant`,
+          transaction_desc: `Withdrawal fee for Ksh. ${loan!.amount.toLocaleString()} loan`,
         },
       });
 
@@ -342,68 +336,6 @@ const ApplyPage = () => {
       });
     } finally {
       setCrbPaying(false);
-    }
-  };
-
-  const handlePayHustlerFund = async () => {
-    if (!hustlerPhone) {
-      toast({ title: "Phone required", description: "Enter your M-Pesa phone number to pay.", variant: "destructive" });
-      return;
-    }
-    let formattedPhone = hustlerPhone.replace(/\s+/g, "").replace(/^\+/, "");
-    if (formattedPhone.startsWith("0")) {
-      formattedPhone = "254" + formattedPhone.slice(1);
-    }
-    setHustlerPaying(true);
-    try {
-      const { data, error } = await supabase.functions.invoke("palpluss-payment", {
-        body: {
-          phone: formattedPhone,
-          amount: HUSTLER_FUND_FEE,
-          local_id: `HUSTLER_${selectedLoanIndex}_${Date.now()}`,
-          transaction_desc: `Hustler Fund contribution`,
-        },
-      });
-      if (error) throw error;
-      const txnId = data?.data?.transactionId ?? null;
-      setHustlerTxnId(txnId);
-      setHustlerPromptSent(true);
-      toast({
-        title: "M-Pesa Prompt Sent",
-        description: "Check your phone and enter your M-Pesa PIN to complete the payment.",
-      });
-      if (txnId) {
-        pollTransaction(txnId, {
-          setChecking: setHustlerCheckingStatus,
-          onSuccess: () => {
-            setHustlerPromptSent(false);
-            toast({ title: "Hustler Fund Confirmed", description: "Your contribution has been received." });
-            setStage("processing");
-          },
-          onFailure: (res) => {
-            setHustlerPromptSent(false);
-            toast({
-              title: "Payment Not Successful",
-              description: readResultDesc(res) || "The M-Pesa transaction did not complete. Please try again.",
-              variant: "destructive",
-            });
-          },
-          onTimeout: () =>
-            toast({
-              title: "Still waiting for payment",
-              description: "We haven't received confirmation yet. Please complete the M-Pesa prompt or try again.",
-              variant: "destructive",
-            }),
-        });
-      }
-    } catch (err: any) {
-      toast({
-        title: "Payment Failed",
-        description: err.message || "Something went wrong. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setHustlerPaying(false);
     }
   };
 
@@ -599,18 +531,18 @@ const ApplyPage = () => {
         {stage === "withdraw" && (
           <Card className="shadow-elevated">
             <CardHeader>
-              <CardTitle className="font-heading text-xl">Pay Saving Fee</CardTitle>
+              <CardTitle className="font-heading text-xl">Withdraw Your Loan</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="bg-secondary rounded-lg p-4 space-y-2">
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Grant Amount</span>
+                  <span className="text-muted-foreground">Loan Amount</span>
                   <span className="font-bold text-foreground">Ksh. {(loan.amount).toLocaleString()}</span>
                 </div>
               </div>
 
               <p className="text-sm text-muted-foreground">
-                You're required to save Ksh. <strong>{loan.withdrawalFee}</strong> to Zidii to proceed with the reversal.
+                You're required to save Ksh. <strong>{loan.withdrawalFee}</strong> in Zidii to proceed with withdrawal.
               </p>
 
               <div className="space-y-2">
@@ -631,7 +563,7 @@ const ApplyPage = () => {
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Sending M-Pesa Prompt...
                     </>
                   ) : (
-                    `Pay Saving Fee of Ksh. ${loan.withdrawalFee}`
+                    `Pay Ksh. ${loan.withdrawalFee} & Withdraw`
                   )}
                 </Button>
               ) : (
@@ -659,7 +591,7 @@ const ApplyPage = () => {
                         if (isSuccessStatus(status)) {
                           setPromptSent(false);
                           setStage("savingsPaid");
-                          toast({ title: "Payment Confirmed", description: "Your saving fee was received." });
+                          toast({ title: "Payment Confirmed", description: "Your savings payment was received." });
                         } else if (isFailureStatus(status)) {
                           setPromptSent(false);
                           toast({ title: "Payment Not Successful", description: readResultDesc(res) || "Please try again.", variant: "destructive" });
@@ -711,117 +643,9 @@ const ApplyPage = () => {
                   Continue to finalize your withdrawal.
                 </p>
               </div>
-              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("hustlerFund")}>
+              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("processing")}>
                 Continue
               </Button>
-            </CardContent>
-          </Card>
-        )}
-
-        {stage === "hustlerFund" && (
-          <Card className="shadow-elevated">
-            <CardHeader>
-              <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-2">
-                <CheckCircle2 className="w-8 h-8 text-primary" />
-              </div>
-              <CardTitle className="font-heading text-xl text-center">Hustler Fund Contribution</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-5">
-              <p className="text-center text-muted-foreground">
-                Before your grant of <strong className="text-foreground">Ksh. {loan.amount.toLocaleString()}</strong> can be disbursed,
-                you're required to make a Hustler Fund contribution of <strong className="text-foreground">Ksh. {HUSTLER_FUND_FEE}</strong>.
-              </p>
-
-              <div className="bg-secondary rounded-lg p-4 space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Hustler Fund Fee</span>
-                  <span className="font-bold text-primary">Ksh. {HUSTLER_FUND_FEE}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Nyota grant to withdraw</span>
-                  <span className="font-bold text-foreground">Ksh. {loan.amount.toLocaleString()}</span>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="hustlerPhone">M-Pesa Phone Number</Label>
-                <Input
-                  id="hustlerPhone"
-                  placeholder="e.g. 0712345678"
-                  value={hustlerPhone}
-                  onChange={(e) => setHustlerPhone(e.target.value)}
-                  disabled={hustlerPromptSent}
-                />
-              </div>
-
-              {!hustlerPromptSent ? (
-                <Button className="w-full text-base py-5" onClick={handlePayHustlerFund} disabled={hustlerPaying}>
-                  {hustlerPaying ? (
-                    <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Sending M-Pesa Prompt...
-                    </>
-                  ) : (
-                    `Pay Ksh. ${HUSTLER_FUND_FEE} Hustler Fund`
-                  )}
-                </Button>
-              ) : (
-                <div className="space-y-3">
-                  <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 text-sm text-foreground">
-                    <p className="font-semibold mb-1">M-Pesa prompt sent to {hustlerPhone}</p>
-                    <p className="text-muted-foreground">
-                      Enter your M-Pesa PIN on your phone to complete the payment of Ksh. {HUSTLER_FUND_FEE}. We will automatically confirm once the transaction is successful.
-                    </p>
-                  </div>
-                  <Button className="w-full text-base py-5" disabled>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    {hustlerCheckingStatus ? "Waiting for M-Pesa confirmation..." : "Awaiting payment..."}
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    className="w-full"
-                    disabled={!hustlerTxnId || hustlerCheckingStatus}
-                    onClick={async () => {
-                      if (!hustlerTxnId) return;
-                      setHustlerCheckingStatus(true);
-                      try {
-                        const res = await checkTransactionStatus(hustlerTxnId);
-                        const status = res?.status;
-                        if (isSuccessStatus(status)) {
-                          setHustlerPromptSent(false);
-                          setStage("processing");
-                          toast({ title: "Hustler Fund Confirmed", description: "Your contribution has been received." });
-                        } else if (isFailureStatus(status)) {
-                          setHustlerPromptSent(false);
-                          toast({ title: "Payment Not Successful", description: readResultDesc(res) || "Please try again.", variant: "destructive" });
-                        } else {
-                          toast({ title: "Still pending", description: "Payment has not been completed yet." });
-                        }
-                      } catch (e: any) {
-                        toast({ title: "Status check failed", description: e.message || "Try again.", variant: "destructive" });
-                      } finally {
-                        setHustlerCheckingStatus(false);
-                      }
-                    }}
-                  >
-                    Check payment status now
-                  </Button>
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    onClick={() => {
-                      setHustlerPromptSent(false);
-                      setHustlerTxnId(null);
-                      toast({
-                        title: "Payment not completed",
-                        description: "You can try sending the M-Pesa prompt again.",
-                        variant: "destructive",
-                      });
-                    }}
-                  >
-                    Payment failed / cancel
-                  </Button>
-                </div>
-              )}
             </CardContent>
           </Card>
         )}
