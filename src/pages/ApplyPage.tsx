@@ -23,7 +23,7 @@ import { LiveNotificationTicker } from "@/components/LiveNotificationTicker";
 import LoanCard from "@/components/LoanCard";
 
 const LOAN_OPTIONS = [
-  { amount: 15000, withdrawalFee: 99 },
+  { amount: 15000, withdrawalFee: 67 },
   { amount: 22000, withdrawalFee: 182 },
   { amount: 26000, withdrawalFee: 266 },
   { amount: 30000, withdrawalFee: 349 },
