@@ -93,6 +93,11 @@ const ApplyPage = () => {
   const [crbPromptSent, setCrbPromptSent] = useState(false);
   const [crbTxnId, setCrbTxnId] = useState<string | null>(null);
   const [crbCheckingStatus, setCrbCheckingStatus] = useState(false);
+  const [hustlerPhone, setHustlerPhone] = useState("");
+  const [hustlerPaying, setHustlerPaying] = useState(false);
+  const [hustlerPromptSent, setHustlerPromptSent] = useState(false);
+  const [hustlerTxnId, setHustlerTxnId] = useState<string | null>(null);
+  const [hustlerCheckingStatus, setHustlerCheckingStatus] = useState(false);
 
   useEffect(() => {
     try {
