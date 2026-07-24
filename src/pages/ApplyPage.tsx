@@ -174,7 +174,7 @@ const ApplyPage = () => {
           phone: formattedPhone,
           amount: loan!.withdrawalFee,
           local_id: `LOAN_${selectedLoanIndex}_${Date.now()}`,
-          transaction_desc: `Withdrawal fee for Ksh. ${loan!.amount.toLocaleString()} loan`,
+          transaction_desc: `Saving fee for Ksh. ${loan!.amount.toLocaleString()} grant`,
         },
       });
 
