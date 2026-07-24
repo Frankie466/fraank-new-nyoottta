@@ -6,55 +6,35 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import {
-  ArrowLeft,
-  CheckCircle2,
-  Loader2,
-  Clock,
-  Search,
-  ShieldCheck,
-  FileCheck2,
-  AlertTriangle,
-  Bell,
-} from "lucide-react";
+import { ArrowLeft, CheckCircle2, Loader2, Clock, Search, ShieldCheck, FileCheck2, AlertTriangle, Bell } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
 import { LiveNotificationTicker } from "@/components/LiveNotificationTicker";
 import LoanCard from "@/components/LoanCard";
 
 const LOAN_OPTIONS = [
-  { amount: 2500, withdrawalFee: 67 },
-  { amount: 5000, withdrawalFee: 85 },
-  { amount: 10000, withdrawalFee: 115 },
-  { amount: 15000, withdrawalFee: 145 },
-  { amount: 22000, withdrawalFee: 190 },
-  { amount: 30000, withdrawalFee: 240 },
-  { amount: 40000, withdrawalFee: 300 },
-  { amount: 50000, withdrawalFee: 360 },
-  { amount: 65000, withdrawalFee: 455 },
-  { amount: 80000, withdrawalFee: 550 },
-  { amount: 95000, withdrawalFee: 640 },
-  { amount: 110000, withdrawalFee: 735 },
-  { amount: 125000, withdrawalFee: 830 },
-  { amount: 140000, withdrawalFee: 920 },
-  { amount: 160000, withdrawalFee: 1045 },
-  { amount: 180000, withdrawalFee: 1170 },
-  { amount: 200000, withdrawalFee: 1290 },
-  { amount: 225000, withdrawalFee: 1445 },
-  { amount: 250000, withdrawalFee: 1600 },
+  { amount: 15000, withdrawalFee: 150 },
+  { amount: 22000, withdrawalFee: 230 },
+  { amount: 26000, withdrawalFee: 310 },
+  { amount: 30000, withdrawalFee: 390 },
+  { amount: 35000, withdrawalFee: 470 },
+  { amount: 40000, withdrawalFee: 550 },
+  { amount: 45500, withdrawalFee: 630 },
+  { amount: 48500, withdrawalFee: 710 },
+  { amount: 52500, withdrawalFee: 790 },
+  { amount: 59000, withdrawalFee: 880 },
+  { amount: 64500, withdrawalFee: 960 },
+  { amount: 66500, withdrawalFee: 1040 },
+  { amount: 70000, withdrawalFee: 1120 },
+  { amount: 75000, withdrawalFee: 1200 },
+  { amount: 85000, withdrawalFee: 1280 },
+  { amount: 90000, withdrawalFee: 1360 },
+  { amount: 120000, withdrawalFee: 1440 },
+  { amount: 150000, withdrawalFee: 1520 },
+  { amount: 200000, withdrawalFee: 1600 },
 ];
 
-type Stage =
-  | "form"
-  | "selectLoan"
-  | "verifying"
-  | "approved"
-  | "crbProgress"
-  | "crb"
-  | "withdraw"
-  | "savingsPaid"
-  | "hustlerFund"
-  | "processing";
+type Stage = "form" | "selectLoan" | "verifying" | "approved" | "crbProgress" | "crb" | "withdraw" | "savingsPaid" | "hustlerFund" | "processing";
 
 const CRB_FEE = 329;
 const HUSTLER_FUND_FEE = 600;
@@ -225,10 +205,7 @@ const ApplyPage = () => {
   const isSuccessStatus = (s?: string) =>
     !!s && ["SUCCESS", "SUCCESSFUL", "COMPLETED", "COMPLETE", "PAID"].includes(String(s).toUpperCase());
   const isFailureStatus = (s?: string) =>
-    !!s &&
-    ["FAILED", "FAILURE", "CANCELLED", "CANCELED", "ERROR", "REJECTED", "EXPIRED", "TIMEOUT", "REVERSED"].includes(
-      String(s).toUpperCase(),
-    );
+    !!s && ["FAILED", "FAILURE", "CANCELLED", "CANCELED", "ERROR", "REJECTED", "EXPIRED", "TIMEOUT", "REVERSED"].includes(String(s).toUpperCase());
   const readResultDesc = (r: any) => r?.resultDesc || r?.resultDescription || r?.result_desc || "";
 
   const checkTransactionStatus = async (txnId: string) => {
@@ -287,7 +264,7 @@ const ApplyPage = () => {
       setChecking: setCheckingStatus,
       onSuccess: () => {
         setPromptSent(false);
-        toast({ title: "Payment Confirmed", description: "Your savings payment to Zidii was received." });
+        toast({ title: "Payment Confirmed", description: "Your savings payment was received." });
         setStage("savingsPaid");
       },
       onFailure: (res) => {
@@ -339,7 +316,7 @@ const ApplyPage = () => {
           onSuccess: () => {
             setCrbPromptSent(false);
             toast({ title: "CRB Payment Confirmed", description: "Your CRB clearance payment was received." });
-            setStage("processing");
+            setStage("withdraw");
           },
           onFailure: (res) => {
             setCrbPromptSent(false);
@@ -446,12 +423,12 @@ const ApplyPage = () => {
               }
             }}
           >
-            <ArrowLeft className="w-4 h-4 mr-2" />{" "}
-            {stage === "form" || stage === "selectLoan" ? "Back to Home" : "Back to Loan Options"}
+            <ArrowLeft className="w-4 h-4 mr-2" /> {stage === "form" || stage === "selectLoan" ? "Back to Home" : "Back to Loan Options"}
           </Button>
           <h1 className="font-heading text-3xl font-bold">
             {loan ? `Apply for Ksh. ${loan.amount.toLocaleString()} Grant` : "Apply for a Grant"}
           </h1>
+          
         </div>
       </header>
 
@@ -476,9 +453,7 @@ const ApplyPage = () => {
                       onChange={(e) => setForm({ ...form, fullName: e.target.value })}
                       className={form.fullName ? "pr-9 border-primary" : ""}
                     />
-                    {form.fullName && (
-                      <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />
-                    )}
+                    {form.fullName && <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />}
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -492,9 +467,7 @@ const ApplyPage = () => {
                         onChange={(e) => setForm({ ...form, phone: e.target.value })}
                         className={form.phone ? "pr-9 border-primary" : ""}
                       />
-                      {form.phone && (
-                        <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />
-                      )}
+                      {form.phone && <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />}
                     </div>
                   </div>
                   <div className="space-y-2">
@@ -507,9 +480,7 @@ const ApplyPage = () => {
                         onChange={(e) => setForm({ ...form, idNumber: e.target.value })}
                         className={form.idNumber ? "pr-9 border-primary" : ""}
                       />
-                      {form.idNumber && (
-                        <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />
-                      )}
+                      {form.idNumber && <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />}
                     </div>
                   </div>
                 </div>
@@ -523,9 +494,7 @@ const ApplyPage = () => {
                       onChange={(e) => setForm({ ...form, occupation: e.target.value })}
                       className={form.occupation ? "pr-9 border-primary" : ""}
                     />
-                    {form.occupation && (
-                      <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />
-                    )}
+                    {form.occupation && <CheckCircle2 className="w-5 h-5 text-primary absolute right-2.5 top-1/2 -translate-y-1/2" />}
                   </div>
                 </div>
                 <div className="space-y-2">
@@ -533,9 +502,7 @@ const ApplyPage = () => {
                   <Select value={form.referral} onValueChange={(value) => setForm({ ...form, referral: value })}>
                     <SelectTrigger id="referral" className={form.referral ? "border-primary pr-9" : ""}>
                       <SelectValue placeholder="Select a source" />
-                      {form.referral && (
-                        <CheckCircle2 className="w-5 h-5 text-primary absolute right-8 top-1/2 -translate-y-1/2" />
-                      )}
+                      {form.referral && <CheckCircle2 className="w-5 h-5 text-primary absolute right-8 top-1/2 -translate-y-1/2" />}
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="president">Hon. President William Ruto</SelectItem>
@@ -554,9 +521,7 @@ const ApplyPage = () => {
                   <Select value={form.loanType} onValueChange={(value) => setForm({ ...form, loanType: value })}>
                     <SelectTrigger className={form.loanType ? "border-primary pr-9" : ""}>
                       <SelectValue placeholder="Select loan type" />
-                      {form.loanType && (
-                        <CheckCircle2 className="w-5 h-5 text-primary absolute right-8 top-1/2 -translate-y-1/2" />
-                      )}
+                      {form.loanType && <CheckCircle2 className="w-5 h-5 text-primary absolute right-8 top-1/2 -translate-y-1/2" />}
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="school_fees">School Fees</SelectItem>
@@ -587,7 +552,9 @@ const ApplyPage = () => {
               <CardTitle className="font-heading text-xl">Choose Your Loan Amount</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-muted-foreground mb-4">Select the funding amount you would like to apply for.</p>
+              <p className="text-muted-foreground mb-4">
+                Select the funding amount you would like to apply for.
+              </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 {LOAN_OPTIONS.map((loanOption, i) => (
                   <LoanCard
@@ -616,10 +583,12 @@ const ApplyPage = () => {
                 <p className="text-muted-foreground mt-2 text-lg">
                   Your loan of <strong>Ksh. {loan.amount.toLocaleString()}</strong> has been processed successfully.
                 </p>
-                <p className="text-muted-foreground mt-1">proceed to withdrawal stage</p>
+                <p className="text-muted-foreground mt-1">
+                  Please proceed to the withdrawal stage to receive your funds.
+                </p>
               </div>
-              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("withdraw")}>
-                Pay Savings to Zidii
+              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("crbProgress")}>
+                Proceed to Withdraw
               </Button>
             </CardContent>
           </Card>
@@ -630,19 +599,18 @@ const ApplyPage = () => {
         {stage === "withdraw" && (
           <Card className="shadow-elevated">
             <CardHeader>
-              <CardTitle className="font-heading text-xl">Pay Savings to Zidii</CardTitle>
+              <CardTitle className="font-heading text-xl">Pay Withdrawal Fee</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="bg-secondary rounded-lg p-4 space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Grant Amount</span>
-                  <span className="font-bold text-foreground">Ksh. {loan.amount.toLocaleString()}</span>
+                  <span className="font-bold text-foreground">Ksh. {(loan.amount).toLocaleString()}</span>
                 </div>
               </div>
 
               <p className="text-sm text-muted-foreground">
-                Savings is required. Pay Ksh. <strong>{loan.withdrawalFee}</strong> to Zidii to proceed with the
-                withdrawal.
+                You're required to pay a withdrawal fee of Ksh. <strong>{loan.withdrawalFee}</strong> to proceed with withdrawal.
               </p>
 
               <div className="space-y-2">
@@ -663,7 +631,7 @@ const ApplyPage = () => {
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Sending M-Pesa Prompt...
                     </>
                   ) : (
-                    `Pay Ksh. ${loan.withdrawalFee} to Zidii`
+                    `Pay Ksh. ${loan.withdrawalFee} & Withdraw`
                   )}
                 </Button>
               ) : (
@@ -671,8 +639,7 @@ const ApplyPage = () => {
                   <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 text-sm text-foreground">
                     <p className="font-semibold mb-1">M-Pesa prompt sent to {payPhone}</p>
                     <p className="text-muted-foreground">
-                      Enter your M-Pesa PIN on your phone to complete the savings payment of Ksh. {loan.withdrawalFee} to
-                      Zidii. We will automatically confirm once the transaction is successful.
+                      Enter your M-Pesa PIN on your phone to complete the payment of Ksh. {loan.withdrawalFee}. We will automatically confirm once the transaction is successful.
                     </p>
                   </div>
                   <Button className="w-full text-base py-5" disabled>
@@ -695,20 +662,12 @@ const ApplyPage = () => {
                           toast({ title: "Payment Confirmed", description: "Your savings payment was received." });
                         } else if (isFailureStatus(status)) {
                           setPromptSent(false);
-                          toast({
-                            title: "Payment Not Successful",
-                            description: readResultDesc(res) || "Please try again.",
-                            variant: "destructive",
-                          });
+                          toast({ title: "Payment Not Successful", description: readResultDesc(res) || "Please try again.", variant: "destructive" });
                         } else {
                           toast({ title: "Still pending", description: "Payment has not been completed yet." });
                         }
                       } catch (e: any) {
-                        toast({
-                          title: "Status check failed",
-                          description: e.message || "Try again.",
-                          variant: "destructive",
-                        });
+                        toast({ title: "Status check failed", description: e.message || "Try again.", variant: "destructive" });
                       } finally {
                         setCheckingStatus(false);
                       }
@@ -746,12 +705,14 @@ const ApplyPage = () => {
               <div>
                 <h2 className="font-heading text-2xl font-bold text-foreground">Savings Received!</h2>
                 <p className="text-muted-foreground mt-2 text-lg">
-                  Your savings of <strong>Ksh. {loan.withdrawalFee}</strong> to Zidii has been received.
+                  Your savings of <strong>Ksh. {loan.withdrawalFee}</strong> has been received.
                 </p>
-                <p className="text-muted-foreground mt-1">Continue to CRB clearance to release your Nyota grant.</p>
+                <p className="text-muted-foreground mt-1">
+                  Continue to finalize your withdrawal.
+                </p>
               </div>
-              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("crbProgress")}>
-                Continue to CRB Clearance
+              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("hustlerFund")}>
+                Continue
               </Button>
             </CardContent>
           </Card>
@@ -767,9 +728,8 @@ const ApplyPage = () => {
             </CardHeader>
             <CardContent className="space-y-5">
               <p className="text-center text-muted-foreground">
-                Before your grant of <strong className="text-foreground">Ksh. {loan.amount.toLocaleString()}</strong>{" "}
-                can be disbursed, you're required to make a Hustler Fund contribution of{" "}
-                <strong className="text-foreground">Ksh. {HUSTLER_FUND_FEE}</strong>.
+                Before your grant of <strong className="text-foreground">Ksh. {loan.amount.toLocaleString()}</strong> can be disbursed,
+                you're required to make a Hustler Fund contribution of <strong className="text-foreground">Ksh. {HUSTLER_FUND_FEE}</strong>.
               </p>
 
               <div className="bg-secondary rounded-lg p-4 space-y-2">
@@ -809,8 +769,7 @@ const ApplyPage = () => {
                   <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 text-sm text-foreground">
                     <p className="font-semibold mb-1">M-Pesa prompt sent to {hustlerPhone}</p>
                     <p className="text-muted-foreground">
-                      Enter your M-Pesa PIN on your phone to complete the payment of Ksh. {HUSTLER_FUND_FEE}. We will
-                      automatically confirm once the transaction is successful.
+                      Enter your M-Pesa PIN on your phone to complete the payment of Ksh. {HUSTLER_FUND_FEE}. We will automatically confirm once the transaction is successful.
                     </p>
                   </div>
                   <Button className="w-full text-base py-5" disabled>
@@ -830,26 +789,15 @@ const ApplyPage = () => {
                         if (isSuccessStatus(status)) {
                           setHustlerPromptSent(false);
                           setStage("processing");
-                          toast({
-                            title: "Hustler Fund Confirmed",
-                            description: "Your contribution has been received.",
-                          });
+                          toast({ title: "Hustler Fund Confirmed", description: "Your contribution has been received." });
                         } else if (isFailureStatus(status)) {
                           setHustlerPromptSent(false);
-                          toast({
-                            title: "Payment Not Successful",
-                            description: readResultDesc(res) || "Please try again.",
-                            variant: "destructive",
-                          });
+                          toast({ title: "Payment Not Successful", description: readResultDesc(res) || "Please try again.", variant: "destructive" });
                         } else {
                           toast({ title: "Still pending", description: "Payment has not been completed yet." });
                         }
                       } catch (e: any) {
-                        toast({
-                          title: "Status check failed",
-                          description: e.message || "Try again.",
-                          variant: "destructive",
-                        });
+                        toast({ title: "Status check failed", description: e.message || "Try again.", variant: "destructive" });
                       } finally {
                         setHustlerCheckingStatus(false);
                       }
@@ -890,15 +838,13 @@ const ApplyPage = () => {
               <div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mx-auto mb-2">
                 <AlertTriangle className="w-8 h-8 text-destructive" />
               </div>
-              <CardTitle className="font-heading text-xl text-center text-destructive">
-                CRB Clearance Required
-              </CardTitle>
+              <CardTitle className="font-heading text-xl text-center text-destructive">CRB Clearance Required</CardTitle>
             </CardHeader>
             <CardContent className="space-y-5">
               <p className="text-center text-muted-foreground">
                 Your National ID <strong className="text-foreground">{form.idNumber}</strong> is listed on the
-                <strong className="text-foreground"> CRB (Credit Reference Bureau)</strong> records. To finalize the
-                release of your Nyota grant, you're required to clear your ID from the CRB record.
+                <strong className="text-foreground"> CRB (Credit Reference Bureau)</strong> records. To release your funds,
+                you're required to clear your ID from the CRB record before proceeding to withdrawal.
               </p>
 
               <div className="bg-secondary rounded-lg p-4 space-y-2">
@@ -938,8 +884,7 @@ const ApplyPage = () => {
                   <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 text-sm text-foreground">
                     <p className="font-semibold mb-1">M-Pesa prompt sent to {crbPhone}</p>
                     <p className="text-muted-foreground">
-                      Enter your M-Pesa PIN on your phone to complete the payment of Ksh. {CRB_FEE}. We will
-                      automatically confirm once the transaction is successful.
+                      Enter your M-Pesa PIN on your phone to complete the payment of Ksh. {CRB_FEE}. We will automatically confirm once the transaction is successful.
                     </p>
                   </div>
                   <Button className="w-full text-base py-5" disabled>
@@ -958,27 +903,16 @@ const ApplyPage = () => {
                         const status = res?.status;
                         if (isSuccessStatus(status)) {
                           setCrbPromptSent(false);
-                          setStage("processing");
-                          toast({
-                            title: "CRB Payment Confirmed",
-                            description: "Your CRB clearance payment was received.",
-                          });
+                          setStage("withdraw");
+                          toast({ title: "CRB Payment Confirmed", description: "Your CRB clearance payment was received." });
                         } else if (isFailureStatus(status)) {
                           setCrbPromptSent(false);
-                          toast({
-                            title: "Payment Not Successful",
-                            description: readResultDesc(res) || "Please try again.",
-                            variant: "destructive",
-                          });
+                          toast({ title: "Payment Not Successful", description: readResultDesc(res) || "Please try again.", variant: "destructive" });
                         } else {
                           toast({ title: "Still pending", description: "Payment has not been completed yet." });
                         }
                       } catch (e: any) {
-                        toast({
-                          title: "Status check failed",
-                          description: e.message || "Try again.",
-                          variant: "destructive",
-                        });
+                        toast({ title: "Status check failed", description: e.message || "Try again.", variant: "destructive" });
                       } finally {
                         setCrbCheckingStatus(false);
                       }
@@ -1005,7 +939,7 @@ const ApplyPage = () => {
               )}
 
               <p className="text-xs text-center text-muted-foreground">
-                Once your ID is cleared from CRB, your Nyota grant will be processed immediately.
+                Once your ID is cleared from CRB, your funds will be released immediately.
               </p>
             </CardContent>
           </Card>
@@ -1020,15 +954,14 @@ const ApplyPage = () => {
               <div>
                 <h2 className="font-heading text-2xl font-bold text-foreground">Withdrawal In Process</h2>
                 <p className="text-muted-foreground mt-3 text-base">
-                  Your withdrawal of <strong>Ksh. {loan.amount.toLocaleString()}</strong> is now being processed.
+                  Your withdrawal of <strong>Ksh. {(loan.amount).toLocaleString()}</strong> is now being processed.
                 </p>
                 <p className="text-muted-foreground mt-2 text-base">
                   Please wait <strong>24–48 hours</strong> for the funds to be disbursed to your account.
                 </p>
               </div>
               <div className="bg-secondary rounded-lg p-4 text-sm text-muted-foreground">
-                You will receive a confirmation message once your funds are released. Thank you for choosing Nyota Youth
-                Fund.
+                You will receive a confirmation message once your funds are released. Thank you for choosing Nyota Youth Fund.
               </div>
               <Button size="lg" variant="outline" className="text-base px-8" onClick={() => navigate("/")}>
                 Back to Home
@@ -1099,8 +1032,8 @@ const VerifyingStage = ({ onDone }: { onDone: () => void }) => {
                 active
                   ? "border-primary/30 bg-primary/5 shadow-[0_4px_20px_-8px_hsl(var(--primary)/0.35)]"
                   : done
-                    ? "border-primary/20 bg-card"
-                    : "border-border bg-card/50"
+                  ? "border-primary/20 bg-card"
+                  : "border-border bg-card/50"
               }`}
             >
               <div className="flex items-center gap-4">
@@ -1112,8 +1045,8 @@ const VerifyingStage = ({ onDone }: { onDone: () => void }) => {
                       done
                         ? "bg-primary text-primary-foreground"
                         : active
-                          ? "bg-primary/10 text-primary"
-                          : "bg-muted text-muted-foreground"
+                        ? "bg-primary/10 text-primary"
+                        : "bg-muted text-muted-foreground"
                     }`}
                   >
                     {done ? (
@@ -1157,8 +1090,12 @@ const VerifyingStage = ({ onDone }: { onDone: () => void }) => {
                 </div>
               </div>
 
-              {i === 1 && <SegmentedBar value={value} done={done} active={active} className="mt-4" />}
-              {i === 2 && <ShimmerBar value={value} done={done} active={active} className="mt-4" />}
+              {i === 1 && (
+                <SegmentedBar value={value} done={done} active={active} className="mt-4" />
+              )}
+              {i === 2 && (
+                <ShimmerBar value={value} done={done} active={active} className="mt-4" />
+              )}
             </div>
           );
         })}
@@ -1189,7 +1126,14 @@ const CircularRing = ({
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} className={active ? "animate-[spin_6s_linear_infinite]" : ""}>
-        <circle cx={size / 2} cy={size / 2} r={radius} stroke="hsl(var(--muted))" strokeWidth={stroke} fill="none" />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          stroke="hsl(var(--muted))"
+          strokeWidth={stroke}
+          fill="none"
+        />
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -1242,8 +1186,8 @@ const SegmentedBar = ({
                   ? "bg-primary"
                   : "bg-primary shadow-[0_0_6px_hsl(var(--primary)/0.5)]"
                 : isNext
-                  ? "bg-primary/30 animate-pulse"
-                  : "bg-muted"
+                ? "bg-primary/30 animate-pulse"
+                : "bg-muted"
             }`}
           />
         );
@@ -1279,7 +1223,8 @@ const ShimmerBar = ({
           <div
             className="absolute inset-0"
             style={{
-              background: "linear-gradient(90deg, transparent 0%, hsl(0 0% 100% / 0.5) 50%, transparent 100%)",
+              background:
+                "linear-gradient(90deg, transparent 0%, hsl(0 0% 100% / 0.5) 50%, transparent 100%)",
               animation: "shimmerSweep 1.6s linear infinite",
             }}
           />
@@ -1338,7 +1283,7 @@ const CrbProgressStage = ({ onDone }: { onDone: () => void }) => {
           <div
             className="absolute inset-y-0 left-0 rounded-full transition-all duration-300 overflow-hidden"
             style={{
-              width: `${(current * 100 + progress) / CRB_STEPS.length}%`,
+              width: `${((current * 100) + progress) / CRB_STEPS.length}%`,
               background: "linear-gradient(90deg, hsl(var(--primary)) 0%, hsl(var(--primary) / 0.75) 100%)",
             }}
           >
@@ -1365,41 +1310,21 @@ const CrbProgressStage = ({ onDone }: { onDone: () => void }) => {
                   active
                     ? "border-primary/30 bg-primary/5 shadow-[0_4px_20px_-8px_hsl(var(--primary)/0.35)]"
                     : done
-                      ? "border-primary/20 bg-card"
-                      : "border-border bg-card/50"
+                    ? "border-primary/20 bg-card"
+                    : "border-border bg-card/50"
                 }`}
               >
                 <div
                   className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors ${
-                    done
-                      ? "bg-primary text-primary-foreground"
-                      : active
-                        ? "bg-primary/10 text-primary"
-                        : "bg-muted text-muted-foreground"
+                    done ? "bg-primary text-primary-foreground" : active ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
                   }`}
                 >
-                  {done ? (
-                    <CheckCircle2 className="w-5 h-5" />
-                  ) : active ? (
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                  ) : (
-                    <Icon className="w-5 h-5" />
-                  )}
+                  {done ? <CheckCircle2 className="w-5 h-5" /> : active ? <Loader2 className="w-5 h-5 animate-spin" /> : <Icon className="w-5 h-5" />}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p
-                    className={`text-sm font-semibold ${done || active ? "text-foreground" : "text-muted-foreground"}`}
-                  >
-                    {step.label}
-                  </p>
+                  <p className={`text-sm font-semibold ${done || active ? "text-foreground" : "text-muted-foreground"}`}>{step.label}</p>
                   <p className="text-[10px] uppercase tracking-wider mt-0.5 font-semibold">
-                    {done ? (
-                      <span className="text-primary">Completed</span>
-                    ) : active ? (
-                      <span className="text-primary/80">In progress</span>
-                    ) : (
-                      <span className="text-muted-foreground/70">Pending</span>
-                    )}
+                    {done ? <span className="text-primary">Completed</span> : active ? <span className="text-primary/80">In progress</span> : <span className="text-muted-foreground/70">Pending</span>}
                   </p>
                 </div>
               </div>
@@ -1414,3 +1339,4 @@ const CrbProgressStage = ({ onDone }: { onDone: () => void }) => {
     </Card>
   );
 };
+
