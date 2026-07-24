@@ -25,14 +25,14 @@ const LoanCard = ({ amount, selected, onSelect }: LoanCardProps) => {
             <CheckCircle className="w-6 h-6 text-primary" />
           </div>
         )}
-        <p className="text-sm font-medium text-muted-foreground mb-1">Grant Amount</p>
+        <p className="text-sm font-medium text-muted-foreground mb-1">Loan Amount</p>
         <p className="text-3xl font-heading font-bold text-foreground">
           Ksh. {amount.toLocaleString()}
         </p>
         <div className="mt-4">
           <div className="flex items-center gap-2 text-sm">
             <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-primary/10 text-primary font-medium">
-              ⚡ Quick Disbursement
+              ⚡ Quick Withdrawal
             </span>
           </div>
         </div>
@@ -44,7 +44,7 @@ const LoanCard = ({ amount, selected, onSelect }: LoanCardProps) => {
             onSelect();
           }}
         >
-          {selected ? "Selected" : "Select Grant"}
+          {selected ? "Selected" : "Select Loan"}
         </Button>
       </CardContent>
     </Card>
