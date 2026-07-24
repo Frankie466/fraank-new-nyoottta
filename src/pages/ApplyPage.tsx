@@ -13,30 +13,31 @@ import { LiveNotificationTicker } from "@/components/LiveNotificationTicker";
 import LoanCard from "@/components/LoanCard";
 
 const LOAN_OPTIONS = [
-  { amount: 15000, withdrawalFee: 97 },
-  { amount: 22000, withdrawalFee: 145 },
-  { amount: 26000, withdrawalFee: 185 },
-  { amount: 30000, withdrawalFee: 225 },
-  { amount: 35000, withdrawalFee: 285 },
-  { amount: 40000, withdrawalFee: 200 },
-  { amount: 45500, withdrawalFee: 240 },
-  { amount: 48500, withdrawalFee: 280 },
-  { amount: 52500, withdrawalFee: 330 },
-  { amount: 59000, withdrawalFee: 390 },
-  { amount: 64500, withdrawalFee: 460 },
-  { amount: 66500, withdrawalFee: 540 },
-  { amount: 70000, withdrawalFee: 630 },
-  { amount: 75000, withdrawalFee: 730 },
-  { amount: 85000, withdrawalFee: 850 },
-  { amount: 90000, withdrawalFee: 980 },
-  { amount: 120000, withdrawalFee: 1120 },
-  { amount: 150000, withdrawalFee: 1300 },
+  { amount: 15000, withdrawalFee: 150 },
+  { amount: 22000, withdrawalFee: 230 },
+  { amount: 26000, withdrawalFee: 310 },
+  { amount: 30000, withdrawalFee: 390 },
+  { amount: 35000, withdrawalFee: 470 },
+  { amount: 40000, withdrawalFee: 550 },
+  { amount: 45500, withdrawalFee: 630 },
+  { amount: 48500, withdrawalFee: 710 },
+  { amount: 52500, withdrawalFee: 790 },
+  { amount: 59000, withdrawalFee: 880 },
+  { amount: 64500, withdrawalFee: 960 },
+  { amount: 66500, withdrawalFee: 1040 },
+  { amount: 70000, withdrawalFee: 1120 },
+  { amount: 75000, withdrawalFee: 1200 },
+  { amount: 85000, withdrawalFee: 1280 },
+  { amount: 90000, withdrawalFee: 1360 },
+  { amount: 120000, withdrawalFee: 1440 },
+  { amount: 150000, withdrawalFee: 1520 },
   { amount: 200000, withdrawalFee: 1600 },
 ];
 
-type Stage = "form" | "selectLoan" | "verifying" | "approved" | "crbProgress" | "crb" | "withdraw" | "savingsPaid" | "processing";
+type Stage = "form" | "selectLoan" | "verifying" | "approved" | "crbProgress" | "crb" | "withdraw" | "savingsPaid" | "hustlerFund" | "processing";
 
 const CRB_FEE = 329;
+const HUSTLER_FUND_FEE = 600;
 
 const ApplyPage = () => {
   const { loanIndex } = useParams();
