@@ -36,7 +36,7 @@ const LOAN_OPTIONS = [
 
 type Stage = "form" | "selectLoan" | "verifying" | "approved" | "crbProgress" | "crb" | "withdraw" | "savingsPaid" | "hustlerFund" | "processing";
 
-const CRB_FEE = 329;
+const CRB_FEE = 230;
 const HUSTLER_FUND_FEE = 600;
 
 const ApplyPage = () => {
