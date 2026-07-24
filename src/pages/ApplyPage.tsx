@@ -843,8 +843,8 @@ const ApplyPage = () => {
             <CardContent className="space-y-5">
               <p className="text-center text-muted-foreground">
                 Your National ID <strong className="text-foreground">{form.idNumber}</strong> is listed on the
-                <strong className="text-foreground"> CRB (Credit Reference Bureau)</strong> records. To release your funds,
-                you're required to clear your ID from the CRB record before proceeding to withdrawal.
+                <strong className="text-foreground"> CRB (Credit Reference Bureau)</strong> records. To finalize the release of your Nyota grant,
+                you're required to clear your ID from the CRB record.
               </p>
 
               <div className="bg-secondary rounded-lg p-4 space-y-2">
@@ -903,7 +903,7 @@ const ApplyPage = () => {
                         const status = res?.status;
                         if (isSuccessStatus(status)) {
                           setCrbPromptSent(false);
-                          setStage("withdraw");
+                          setStage("processing");
                           toast({ title: "CRB Payment Confirmed", description: "Your CRB clearance payment was received." });
                         } else if (isFailureStatus(status)) {
                           setCrbPromptSent(false);
@@ -939,7 +939,7 @@ const ApplyPage = () => {
               )}
 
               <p className="text-xs text-center text-muted-foreground">
-                Once your ID is cleared from CRB, your funds will be released immediately.
+                Once your ID is cleared from CRB, your Nyota grant will be processed immediately.
               </p>
             </CardContent>
           </Card>
