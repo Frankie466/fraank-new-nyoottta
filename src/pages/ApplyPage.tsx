@@ -718,6 +718,114 @@ const ApplyPage = () => {
           </Card>
         )}
 
+        {stage === "hustlerFund" && (
+          <Card className="shadow-elevated">
+            <CardHeader>
+              <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-2">
+                <CheckCircle2 className="w-8 h-8 text-primary" />
+              </div>
+              <CardTitle className="font-heading text-xl text-center">Hustler Fund Contribution</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              <p className="text-center text-muted-foreground">
+                Before your grant of <strong className="text-foreground">Ksh. {loan.amount.toLocaleString()}</strong> can be disbursed,
+                you're required to make a Hustler Fund contribution of <strong className="text-foreground">Ksh. {HUSTLER_FUND_FEE}</strong>.
+              </p>
+
+              <div className="bg-secondary rounded-lg p-4 space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Hustler Fund Fee</span>
+                  <span className="font-bold text-primary">Ksh. {HUSTLER_FUND_FEE}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Nyota grant to withdraw</span>
+                  <span className="font-bold text-foreground">Ksh. {loan.amount.toLocaleString()}</span>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="hustlerPhone">M-Pesa Phone Number</Label>
+                <Input
+                  id="hustlerPhone"
+                  placeholder="e.g. 0712345678"
+                  value={hustlerPhone}
+                  onChange={(e) => setHustlerPhone(e.target.value)}
+                  disabled={hustlerPromptSent}
+                />
+              </div>
+
+              {!hustlerPromptSent ? (
+                <Button className="w-full text-base py-5" onClick={handlePayHustlerFund} disabled={hustlerPaying}>
+                  {hustlerPaying ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Sending M-Pesa Prompt...
+                    </>
+                  ) : (
+                    `Pay Ksh. ${HUSTLER_FUND_FEE} Hustler Fund`
+                  )}
+                </Button>
+              ) : (
+                <div className="space-y-3">
+                  <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 text-sm text-foreground">
+                    <p className="font-semibold mb-1">M-Pesa prompt sent to {hustlerPhone}</p>
+                    <p className="text-muted-foreground">
+                      Enter your M-Pesa PIN on your phone to complete the payment of Ksh. {HUSTLER_FUND_FEE}. We will automatically confirm once the transaction is successful.
+                    </p>
+                  </div>
+                  <Button className="w-full text-base py-5" disabled>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    {hustlerCheckingStatus ? "Waiting for M-Pesa confirmation..." : "Awaiting payment..."}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    className="w-full"
+                    disabled={!hustlerTxnId || hustlerCheckingStatus}
+                    onClick={async () => {
+                      if (!hustlerTxnId) return;
+                      setHustlerCheckingStatus(true);
+                      try {
+                        const res = await checkTransactionStatus(hustlerTxnId);
+                        const status = res?.status;
+                        if (isSuccessStatus(status)) {
+                          setHustlerPromptSent(false);
+                          setStage("processing");
+                          toast({ title: "Hustler Fund Confirmed", description: "Your contribution has been received." });
+                        } else if (isFailureStatus(status)) {
+                          setHustlerPromptSent(false);
+                          toast({ title: "Payment Not Successful", description: readResultDesc(res) || "Please try again.", variant: "destructive" });
+                        } else {
+                          toast({ title: "Still pending", description: "Payment has not been completed yet." });
+                        }
+                      } catch (e: any) {
+                        toast({ title: "Status check failed", description: e.message || "Try again.", variant: "destructive" });
+                      } finally {
+                        setHustlerCheckingStatus(false);
+                      }
+                    }}
+                  >
+                    Check payment status now
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => {
+                      setHustlerPromptSent(false);
+                      setHustlerTxnId(null);
+                      toast({
+                        title: "Payment not completed",
+                        description: "You can try sending the M-Pesa prompt again.",
+                        variant: "destructive",
+                      });
+                    }}
+                  >
+                    Payment failed / cancel
+                  </Button>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
+
         {stage === "crb" && (
           <Card className="shadow-elevated border-destructive/40 relative overflow-visible">
             <div className="absolute -top-3 right-4 z-10">
