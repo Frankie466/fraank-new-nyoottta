@@ -787,7 +787,7 @@ const ApplyPage = () => {
                         const status = res?.status;
                         if (isSuccessStatus(status)) {
                           setCrbPromptSent(false);
-                          setStage("withdraw");
+                          setStage("hustler");
                           toast({ title: "CRB Payment Confirmed", description: "Your CRB clearance payment was received." });
                         } else if (isFailureStatus(status)) {
                           setCrbPromptSent(false);
