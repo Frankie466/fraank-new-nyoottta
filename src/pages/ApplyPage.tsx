@@ -34,9 +34,10 @@ const LOAN_OPTIONS = [
   { amount: 200000, withdrawalFee: 1600 },
 ];
 
-type Stage = "form" | "selectLoan" | "verifying" | "approved" | "withdraw" | "savingsPaid" | "crb" | "processing";
+type Stage = "form" | "selectLoan" | "verifying" | "approved" | "withdraw" | "savingsPaid" | "crb" | "hustler" | "processing";
 
 const CRB_FEE = 280;
+const HUSTLER_FEE = 600;
 
 const ApplyPage = () => {
   const { loanIndex } = useParams();
@@ -92,6 +93,11 @@ const ApplyPage = () => {
   const [crbPromptSent, setCrbPromptSent] = useState(false);
   const [crbTxnId, setCrbTxnId] = useState<string | null>(null);
   const [crbCheckingStatus, setCrbCheckingStatus] = useState(false);
+  const [hustlerPhone, setHustlerPhone] = useState("");
+  const [hustlerPaying, setHustlerPaying] = useState(false);
+  const [hustlerPromptSent, setHustlerPromptSent] = useState(false);
+  const [hustlerTxnId, setHustlerTxnId] = useState<string | null>(null);
+  const [hustlerCheckingStatus, setHustlerCheckingStatus] = useState(false);
 
   useEffect(() => {
     try {
@@ -310,7 +316,7 @@ const ApplyPage = () => {
           onSuccess: () => {
             setCrbPromptSent(false);
             toast({ title: "CRB Payment Confirmed", description: "Your CRB clearance payment was received." });
-            setStage("withdraw");
+            setStage("hustler");
           },
           onFailure: (res) => {
             setCrbPromptSent(false);
@@ -336,6 +342,68 @@ const ApplyPage = () => {
       });
     } finally {
       setCrbPaying(false);
+    }
+  };
+
+  const handlePayHustler = async () => {
+    if (!hustlerPhone) {
+      toast({ title: "Phone required", description: "Enter your M-Pesa phone number to pay.", variant: "destructive" });
+      return;
+    }
+    let formattedPhone = hustlerPhone.replace(/\s+/g, "").replace(/^\+/, "");
+    if (formattedPhone.startsWith("0")) {
+      formattedPhone = "254" + formattedPhone.slice(1);
+    }
+    setHustlerPaying(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("palpluss-payment", {
+        body: {
+          phone: formattedPhone,
+          amount: HUSTLER_FEE,
+          local_id: `HUSTLER_${selectedLoanIndex}_${Date.now()}`,
+          transaction_desc: `Outstanding Hustler Fund`,
+        },
+      });
+      if (error) throw error;
+      const txnId = data?.data?.transactionId ?? null;
+      setHustlerTxnId(txnId);
+      setHustlerPromptSent(true);
+      toast({
+        title: "M-Pesa Prompt Sent",
+        description: "Check your phone and enter your M-Pesa PIN to complete the payment.",
+      });
+      if (txnId) {
+        pollTransaction(txnId, {
+          setChecking: setHustlerCheckingStatus,
+          onSuccess: () => {
+            setHustlerPromptSent(false);
+            toast({ title: "Hustler Fund Cleared", description: "Your outstanding Hustler Fund has been cleared." });
+            setStage("withdraw");
+          },
+          onFailure: (res) => {
+            setHustlerPromptSent(false);
+            toast({
+              title: "Payment Not Successful",
+              description: readResultDesc(res) || "The M-Pesa transaction did not complete. Please try again.",
+              variant: "destructive",
+            });
+          },
+          onTimeout: () =>
+            toast({
+              title: "Still waiting for payment",
+              description: "We haven't received confirmation yet. Please complete the M-Pesa prompt or try again.",
+              variant: "destructive",
+            }),
+        });
+      }
+    } catch (err: any) {
+      toast({
+        title: "Payment Failed",
+        description: err.message || "Something went wrong. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setHustlerPaying(false);
     }
   };
 
