@@ -13,7 +13,7 @@ import { LiveNotificationTicker } from "@/components/LiveNotificationTicker";
 import LoanCard from "@/components/LoanCard";
 
 const LOAN_OPTIONS = [
-  { amount: 15000, withdrawalFee: 97 },
+  { amount: 15000, withdrawalFee: 67 },
   { amount: 22000, withdrawalFee: 145 },
   { amount: 26000, withdrawalFee: 185 },
   { amount: 30000, withdrawalFee: 225 },
@@ -587,7 +587,7 @@ const ApplyPage = () => {
                   Please proceed to the withdrawal stage to receive your funds.
                 </p>
               </div>
-              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("crb")}>
+              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("withdraw")}>
                 Proceed to Withdraw
               </Button>
             </CardContent>
@@ -709,7 +709,7 @@ const ApplyPage = () => {
                   Continue to finalize your withdrawal.
                 </p>
               </div>
-              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("processing")}>
+              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("crb")}>
                 Continue
               </Button>
             </CardContent>
