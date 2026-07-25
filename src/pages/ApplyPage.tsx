@@ -433,6 +433,7 @@ const ApplyPage = () => {
       </header>
 
       <section className="max-w-xl mx-auto px-4 py-8">
+        <StageProgress stage={stage} />
         {stage === "form" && (
           <Card className="shadow-elevated">
             <CardHeader>
