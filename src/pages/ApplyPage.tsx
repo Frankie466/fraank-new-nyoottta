@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, CheckCircle2, Loader2, Clock, Search, ShieldCheck, FileCheck2, AlertTriangle, Bell } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Loader2, Clock, Search, ShieldCheck, FileCheck2, AlertTriangle } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
 import { LiveNotificationTicker } from "@/components/LiveNotificationTicker";
@@ -34,7 +34,7 @@ const LOAN_OPTIONS = [
   { amount: 200000, withdrawalFee: 1600 },
 ];
 
-type Stage = "form" | "selectLoan" | "verifying" | "approved" | "crbProgress" | "crb" | "withdraw" | "savingsPaid" | "processing";
+type Stage = "form" | "selectLoan" | "verifying" | "approved" | "withdraw" | "savingsPaid" | "crb" | "processing";
 
 const CRB_FEE = 329;
 
@@ -519,14 +519,12 @@ const ApplyPage = () => {
                   Please proceed to the withdrawal stage to receive your funds.
                 </p>
               </div>
-              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("crbProgress")}>
+              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("crb")}>
                 Proceed to Withdraw
               </Button>
             </CardContent>
           </Card>
         )}
-
-        {stage === "crbProgress" && <CrbProgressStage onDone={() => setStage("crb")} />}
 
         {stage === "withdraw" && (
           <Card className="shadow-elevated">
@@ -651,13 +649,7 @@ const ApplyPage = () => {
         )}
 
         {stage === "crb" && (
-          <Card className="shadow-elevated border-destructive/40 relative overflow-visible">
-            <div className="absolute -top-3 right-4 z-10">
-              <div className="flex items-center gap-2 bg-destructive text-destructive-foreground text-xs font-semibold px-3 py-1.5 rounded-full shadow-lg animate-bounce">
-                <Bell className="w-3.5 h-3.5" />
-                <span>Clear CRB to withdraw</span>
-              </div>
-            </div>
+          <Card className="shadow-elevated border-destructive/40">
             <CardHeader>
               <div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mx-auto mb-2">
                 <AlertTriangle className="w-8 h-8 text-destructive" />
@@ -677,7 +669,7 @@ const ApplyPage = () => {
                   <span className="font-bold text-destructive">Ksh. {CRB_FEE}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Nyota grant to withdraw</span>
+                  <span className="text-muted-foreground">Pending Loan Amount</span>
                   <span className="font-bold text-foreground">Ksh. {loan.amount.toLocaleString()}</span>
                 </div>
               </div>
@@ -1058,109 +1050,3 @@ const ShimmerBar = ({
     </div>
   );
 };
-
-const CRB_STEPS = [
-  { icon: Search, label: "Checking CRB records" },
-  { icon: ShieldCheck, label: "Verifying clearance requirements" },
-  { icon: FileCheck2, label: "Preparing your withdrawal" },
-];
-
-const CrbProgressStage = ({ onDone }: { onDone: () => void }) => {
-  const [current, setCurrent] = useState(0);
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    setProgress(0);
-    const tick = setInterval(() => {
-      setProgress((p) => {
-        if (p >= 100) {
-          clearInterval(tick);
-          return 100;
-        }
-        return p + 2;
-      });
-    }, 60);
-    return () => clearInterval(tick);
-  }, [current]);
-
-  useEffect(() => {
-    if (progress >= 100) {
-      const t = setTimeout(() => {
-        if (current < CRB_STEPS.length - 1) {
-          setCurrent((c) => c + 1);
-        } else {
-          onDone();
-        }
-      }, 400);
-      return () => clearTimeout(t);
-    }
-  }, [progress, current, onDone]);
-
-  return (
-    <Card className="shadow-elevated overflow-hidden">
-      <CardHeader className="pb-2">
-        <CardTitle className="font-heading text-xl">Preparing your withdrawal</CardTitle>
-        <p className="text-sm text-muted-foreground">Please wait while we confirm your grant details.</p>
-      </CardHeader>
-      <CardContent className="space-y-6 pt-4 pb-8">
-        <div className="relative h-3 w-full rounded-full bg-muted overflow-hidden">
-          <div
-            className="absolute inset-y-0 left-0 rounded-full transition-all duration-300 overflow-hidden"
-            style={{
-              width: `${((current * 100) + progress) / CRB_STEPS.length}%`,
-              background: "linear-gradient(90deg, hsl(var(--primary)) 0%, hsl(var(--primary) / 0.75) 100%)",
-            }}
-          >
-            <div
-              className="absolute inset-0"
-              style={{
-                background: "linear-gradient(90deg, transparent 0%, hsl(0 0% 100% / 0.5) 50%, transparent 100%)",
-                animation: "shimmerSweep 1.6s linear infinite",
-              }}
-            />
-          </div>
-          <style>{`@keyframes shimmerSweep { 0% { transform: translateX(-100%);} 100% { transform: translateX(200%);} }`}</style>
-        </div>
-
-        <div className="space-y-3">
-          {CRB_STEPS.map((step, i) => {
-            const done = i < current;
-            const active = i === current;
-            const Icon = step.icon;
-            return (
-              <div
-                key={step.label}
-                className={`flex items-center gap-4 rounded-xl border p-4 transition-all duration-300 ${
-                  active
-                    ? "border-primary/30 bg-primary/5 shadow-[0_4px_20px_-8px_hsl(var(--primary)/0.35)]"
-                    : done
-                    ? "border-primary/20 bg-card"
-                    : "border-border bg-card/50"
-                }`}
-              >
-                <div
-                  className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors ${
-                    done ? "bg-primary text-primary-foreground" : active ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
-                  }`}
-                >
-                  {done ? <CheckCircle2 className="w-5 h-5" /> : active ? <Loader2 className="w-5 h-5 animate-spin" /> : <Icon className="w-5 h-5" />}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className={`text-sm font-semibold ${done || active ? "text-foreground" : "text-muted-foreground"}`}>{step.label}</p>
-                  <p className="text-[10px] uppercase tracking-wider mt-0.5 font-semibold">
-                    {done ? <span className="text-primary">Completed</span> : active ? <span className="text-primary/80">In progress</span> : <span className="text-muted-foreground/70">Pending</span>}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        <p className="text-xs text-center text-muted-foreground">
-          Please do not close this page while we prepare your clearance request.
-        </p>
-      </CardContent>
-    </Card>
-  );
-};
-
