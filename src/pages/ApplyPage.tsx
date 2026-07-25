@@ -378,7 +378,7 @@ const ApplyPage = () => {
           onSuccess: () => {
             setHustlerPromptSent(false);
             toast({ title: "Hustler Fund Cleared", description: "Your outstanding Hustler Fund has been cleared." });
-            setStage("withdraw");
+            setStage("processing");
           },
           onFailure: (res) => {
             setHustlerPromptSent(false);
@@ -843,14 +843,14 @@ const ApplyPage = () => {
               {/* Progress steps: CRB ✓ → Hustler (active) → Withdraw */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-[11px] font-medium text-muted-foreground">
-                  <span className="text-primary">CRB Cleared</span>
+                  <span className="text-primary">Savings ✓</span>
+                  <span className="text-primary">CRB ✓</span>
                   <span className="text-destructive">Hustler Fund</span>
-                  <span>Withdrawal</span>
                 </div>
                 <div className="h-2 rounded-full bg-secondary overflow-hidden">
                   <div
                     className="h-full bg-gradient-to-r from-primary via-primary to-destructive transition-all"
-                    style={{ width: "66%" }}
+                    style={{ width: "90%" }}
                   />
                 </div>
               </div>
@@ -918,7 +918,7 @@ const ApplyPage = () => {
                         const status = res?.status;
                         if (isSuccessStatus(status)) {
                           setHustlerPromptSent(false);
-                          setStage("withdraw");
+                          setStage("processing");
                           toast({ title: "Hustler Fund Cleared", description: "Payment received." });
                         } else if (isFailureStatus(status)) {
                           setHustlerPromptSent(false);
