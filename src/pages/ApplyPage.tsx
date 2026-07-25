@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, CheckCircle2, Loader2, Clock, Search, ShieldCheck, FileCheck2, AlertTriangle } from "lucide-react";
-import { Progress } from "@/components/ui/progress";
+
 import { supabase } from "@/integrations/supabase/client";
 import { LiveNotificationTicker } from "@/components/LiveNotificationTicker";
 import LoanCard from "@/components/LoanCard";
@@ -433,7 +433,7 @@ const ApplyPage = () => {
       </header>
 
       <section className="max-w-xl mx-auto px-4 py-8">
-        <StageProgress stage={stage} />
+        
         {stage === "form" && (
           <Card className="shadow-elevated">
             <CardHeader>
@@ -992,62 +992,6 @@ const ApplyPage = () => {
 
 export default ApplyPage;
 
-const STAGE_FLOW: { key: Stage | "done"; label: string }[] = [
-  { key: "form", label: "Details" },
-  { key: "selectLoan", label: "Grant" },
-  { key: "verifying", label: "Verify" },
-  { key: "approved", label: "Approved" },
-  { key: "withdraw", label: "Savings" },
-  { key: "savingsPaid", label: "Saved" },
-  { key: "crb", label: "CRB" },
-  { key: "hustler", label: "Hustler" },
-  { key: "processing", label: "Done" },
-];
-
-const StageProgress = ({ stage }: { stage: Stage }) => {
-  const currentIdx = Math.max(0, STAGE_FLOW.findIndex((s) => s.key === stage));
-  const pct = ((currentIdx + 1) / STAGE_FLOW.length) * 100;
-  const current = STAGE_FLOW[currentIdx];
-  return (
-    <div className="mb-6 rounded-xl border bg-card shadow-sm p-4">
-      <div className="flex items-center justify-between mb-2 text-xs">
-        <span className="font-semibold text-foreground">
-          Step {currentIdx + 1} of {STAGE_FLOW.length}
-          <span className="text-muted-foreground font-normal"> — {current.label}</span>
-        </span>
-        <span className="text-primary font-semibold">{Math.round(pct)}%</span>
-      </div>
-      <div className="h-2 rounded-full bg-secondary overflow-hidden">
-        <div
-          className="h-full bg-gradient-to-r from-primary via-primary to-accent transition-all duration-500"
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-      <div className="mt-3 flex items-center justify-between gap-1 overflow-x-auto">
-        {STAGE_FLOW.map((s, i) => (
-          <div key={s.key} className="flex flex-col items-center min-w-[40px]">
-            <div
-              className={`w-2.5 h-2.5 rounded-full transition-colors ${
-                i < currentIdx
-                  ? "bg-primary"
-                  : i === currentIdx
-                  ? "bg-primary ring-2 ring-primary/30"
-                  : "bg-muted"
-              }`}
-            />
-            <span
-              className={`mt-1 text-[10px] leading-none ${
-                i === currentIdx ? "text-primary font-semibold" : "text-muted-foreground"
-              }`}
-            >
-              {s.label}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
 
 const STEPS = [
   { icon: Search, label: "Checking your details" },
