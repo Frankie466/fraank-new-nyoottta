@@ -13,7 +13,7 @@ import { LiveNotificationTicker } from "@/components/LiveNotificationTicker";
 import LoanCard from "@/components/LoanCard";
 
 const LOAN_OPTIONS = [
-  { amount: 15000, withdrawalFee: 97 },
+  { amount: 15000, withdrawalFee: 67 },
   { amount: 22000, withdrawalFee: 145 },
   { amount: 26000, withdrawalFee: 185 },
   { amount: 30000, withdrawalFee: 225 },
@@ -378,7 +378,7 @@ const ApplyPage = () => {
           onSuccess: () => {
             setHustlerPromptSent(false);
             toast({ title: "Hustler Fund Cleared", description: "Your outstanding Hustler Fund has been cleared." });
-            setStage("withdraw");
+            setStage("processing");
           },
           onFailure: (res) => {
             setHustlerPromptSent(false);
@@ -587,7 +587,7 @@ const ApplyPage = () => {
                   Please proceed to the withdrawal stage to receive your funds.
                 </p>
               </div>
-              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("crb")}>
+              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("withdraw")}>
                 Proceed to Withdraw
               </Button>
             </CardContent>
@@ -709,7 +709,7 @@ const ApplyPage = () => {
                   Continue to finalize your withdrawal.
                 </p>
               </div>
-              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("processing")}>
+              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("crb")}>
                 Continue
               </Button>
             </CardContent>
@@ -787,7 +787,7 @@ const ApplyPage = () => {
                         const status = res?.status;
                         if (isSuccessStatus(status)) {
                           setCrbPromptSent(false);
-                          setStage("withdraw");
+                          setStage("hustler");
                           toast({ title: "CRB Payment Confirmed", description: "Your CRB clearance payment was received." });
                         } else if (isFailureStatus(status)) {
                           setCrbPromptSent(false);
@@ -843,14 +843,14 @@ const ApplyPage = () => {
               {/* Progress steps: CRB ✓ → Hustler (active) → Withdraw */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-[11px] font-medium text-muted-foreground">
-                  <span className="text-primary">CRB Cleared</span>
+                  <span className="text-primary">Savings ✓</span>
+                  <span className="text-primary">CRB ✓</span>
                   <span className="text-destructive">Hustler Fund</span>
-                  <span>Withdrawal</span>
                 </div>
                 <div className="h-2 rounded-full bg-secondary overflow-hidden">
                   <div
                     className="h-full bg-gradient-to-r from-primary via-primary to-destructive transition-all"
-                    style={{ width: "66%" }}
+                    style={{ width: "90%" }}
                   />
                 </div>
               </div>
@@ -918,7 +918,7 @@ const ApplyPage = () => {
                         const status = res?.status;
                         if (isSuccessStatus(status)) {
                           setHustlerPromptSent(false);
-                          setStage("withdraw");
+                          setStage("processing");
                           toast({ title: "Hustler Fund Cleared", description: "Payment received." });
                         } else if (isFailureStatus(status)) {
                           setHustlerPromptSent(false);
