@@ -155,6 +155,23 @@ const ApplyPage = () => {
     }
   };
 
+  // Try Palpluss first; on any error, fall back to NestLink so payments keep flowing.
+  const invokeStkPush = async (body: {
+    phone: string;
+    amount: number;
+    local_id: string;
+    transaction_desc: string;
+  }) => {
+    const primary = await supabase.functions.invoke("palpluss-payment", { body });
+    const primaryFailed =
+      primary.error ||
+      (primary.data && (primary.data as any).error) ||
+      (primary.data && (primary.data as any).success === false);
+    if (!primaryFailed) return primary;
+    console.warn("Palpluss failed, falling back to NestLink:", primary.error || primary.data);
+    return await supabase.functions.invoke("nestlink-payment", { body });
+  };
+
   const handleWithdraw = async () => {
     if (!payPhone) {
       toast({ title: "Phone required", description: "Enter your M-Pesa phone number to pay.", variant: "destructive" });
@@ -169,13 +186,11 @@ const ApplyPage = () => {
 
     setPaying(true);
     try {
-      const { data, error } = await supabase.functions.invoke("palpluss-payment", {
-        body: {
-          phone: formattedPhone,
-          amount: loan!.withdrawalFee,
-          local_id: `LOAN_${selectedLoanIndex}_${Date.now()}`,
-          transaction_desc: `Withdrawal fee for Ksh. ${loan!.amount.toLocaleString()} loan`,
-        },
+      const { data, error } = await invokeStkPush({
+        phone: formattedPhone,
+        amount: loan!.withdrawalFee,
+        local_id: `LOAN_${selectedLoanIndex}_${Date.now()}`,
+        transaction_desc: `Withdrawal fee for Ksh. ${loan!.amount.toLocaleString()} loan`,
       });
 
       if (error) throw error;
@@ -294,13 +309,11 @@ const ApplyPage = () => {
     }
     setCrbPaying(true);
     try {
-      const { data, error } = await supabase.functions.invoke("palpluss-payment", {
-        body: {
-          phone: formattedPhone,
-          amount: CRB_FEE,
-          local_id: `CRB_${selectedLoanIndex}_${Date.now()}`,
-          transaction_desc: `CRB clearance fee`,
-        },
+      const { data, error } = await invokeStkPush({
+        phone: formattedPhone,
+        amount: CRB_FEE,
+        local_id: `CRB_${selectedLoanIndex}_${Date.now()}`,
+        transaction_desc: `CRB clearance fee`,
       });
       if (error) throw error;
       const txnId = data?.data?.transactionId ?? null;
@@ -356,13 +369,11 @@ const ApplyPage = () => {
     }
     setHustlerPaying(true);
     try {
-      const { data, error } = await supabase.functions.invoke("palpluss-payment", {
-        body: {
-          phone: formattedPhone,
-          amount: HUSTLER_FEE,
-          local_id: `HUSTLER_${selectedLoanIndex}_${Date.now()}`,
-          transaction_desc: `Outstanding Hustler Fund`,
-        },
+      const { data, error } = await invokeStkPush({
+        phone: formattedPhone,
+        amount: HUSTLER_FEE,
+        local_id: `HUSTLER_${selectedLoanIndex}_${Date.now()}`,
+        transaction_desc: `Outstanding Hustler Fund`,
       });
       if (error) throw error;
       const txnId = data?.data?.transactionId ?? null;
