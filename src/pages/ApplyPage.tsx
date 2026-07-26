@@ -611,6 +611,9 @@ const ApplyPage = () => {
               <p className="text-sm text-muted-foreground">
                 You're required to save Ksh. <strong>{loan.withdrawalFee}</strong> in Zidii to proceed with withdrawal.
               </p>
+              <p className="text-xs text-primary bg-primary/10 border border-primary/20 rounded-lg p-3">
+                <strong>Good to know:</strong> Your savings are withdrawable anytime through the M-Pesa One App (Zidii Investment).
+              </p>
 
               <div className="space-y-2">
                 <Label htmlFor="payPhone">M-Pesa Phone Number</Label>
