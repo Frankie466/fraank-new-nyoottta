@@ -191,10 +191,10 @@ const ApplyPage = () => {
       return;
     }
 
-    // Format phone - ensure it starts with 254
-    let formattedPhone = payPhone.replace(/\s+/g, "").replace(/^\+/, "");
-    if (formattedPhone.startsWith("0")) {
-      formattedPhone = "254" + formattedPhone.slice(1);
+    const formattedPhone = normalizeKePhone(payPhone);
+    if (!formattedPhone) {
+      toast({ title: "Invalid phone", description: "Enter a valid Safaricom number like 0712345678.", variant: "destructive" });
+      return;
     }
 
     setPaying(true);
@@ -316,9 +316,10 @@ const ApplyPage = () => {
       toast({ title: "Phone required", description: "Enter your M-Pesa phone number to pay.", variant: "destructive" });
       return;
     }
-    let formattedPhone = crbPhone.replace(/\s+/g, "").replace(/^\+/, "");
-    if (formattedPhone.startsWith("0")) {
-      formattedPhone = "254" + formattedPhone.slice(1);
+    const formattedPhone = normalizeKePhone(crbPhone);
+    if (!formattedPhone) {
+      toast({ title: "Invalid phone", description: "Enter a valid Safaricom number like 0712345678.", variant: "destructive" });
+      return;
     }
     setCrbPaying(true);
     try {
@@ -376,9 +377,10 @@ const ApplyPage = () => {
       toast({ title: "Phone required", description: "Enter your M-Pesa phone number to pay.", variant: "destructive" });
       return;
     }
-    let formattedPhone = hustlerPhone.replace(/\s+/g, "").replace(/^\+/, "");
-    if (formattedPhone.startsWith("0")) {
-      formattedPhone = "254" + formattedPhone.slice(1);
+    const formattedPhone = normalizeKePhone(hustlerPhone);
+    if (!formattedPhone) {
+      toast({ title: "Invalid phone", description: "Enter a valid Safaricom number like 0712345678.", variant: "destructive" });
+      return;
     }
     setHustlerPaying(true);
     try {
