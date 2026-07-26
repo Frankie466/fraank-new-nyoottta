@@ -118,14 +118,7 @@ serve(async (req) => {
 
     if (!response.ok) {
       console.error(`Palpluss error [${response.status}]:`, text);
-      // Return 200 with success:false so clients can gracefully fall back to another provider
-      // without supabase-js throwing on non-2xx statuses.
-      return jsonResponse({
-        success: false,
-        error: 'Palpluss request failed',
-        upstreamStatus: response.status,
-        details: data,
-      });
+      return jsonResponse({ error: 'Palpluss request failed', status: response.status, details: data }, response.status);
     }
 
     return jsonResponse(data);
