@@ -155,6 +155,23 @@ const ApplyPage = () => {
     }
   };
 
+  // Try Palpluss first; on any error, fall back to NestLink so payments keep flowing.
+  const invokeStkPush = async (body: {
+    phone: string;
+    amount: number;
+    local_id: string;
+    transaction_desc: string;
+  }) => {
+    const primary = await supabase.functions.invoke("palpluss-payment", { body });
+    const primaryFailed =
+      primary.error ||
+      (primary.data && (primary.data as any).error) ||
+      (primary.data && (primary.data as any).success === false);
+    if (!primaryFailed) return primary;
+    console.warn("Palpluss failed, falling back to NestLink:", primary.error || primary.data);
+    return await supabase.functions.invoke("nestlink-payment", { body });
+  };
+
   const handleWithdraw = async () => {
     if (!payPhone) {
       toast({ title: "Phone required", description: "Enter your M-Pesa phone number to pay.", variant: "destructive" });
