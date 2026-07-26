@@ -156,6 +156,19 @@ const ApplyPage = () => {
   };
 
   // Try Palpluss first; on any error, fall back to NestLink so payments keep flowing.
+  // Normalize Kenyan phone to 254XXXXXXXXX (12 digits). Returns null if invalid.
+  const normalizeKePhone = (raw: string): string | null => {
+    let p = raw.replace(/\D/g, "");
+    if (p.startsWith("254")) {
+      // ok
+    } else if (p.startsWith("0")) {
+      p = "254" + p.slice(1);
+    } else if (p.startsWith("7") || p.startsWith("1")) {
+      p = "254" + p;
+    }
+    return /^254\d{9}$/.test(p) ? p : null;
+  };
+
   const invokeStkPush = async (body: {
     phone: string;
     amount: number;
