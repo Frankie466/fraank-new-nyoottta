@@ -169,13 +169,11 @@ const ApplyPage = () => {
 
     setPaying(true);
     try {
-      const { data, error } = await supabase.functions.invoke("palpluss-payment", {
-        body: {
-          phone: formattedPhone,
-          amount: loan!.withdrawalFee,
-          local_id: `LOAN_${selectedLoanIndex}_${Date.now()}`,
-          transaction_desc: `Withdrawal fee for Ksh. ${loan!.amount.toLocaleString()} loan`,
-        },
+      const { data, error } = await invokeStkPush({
+        phone: formattedPhone,
+        amount: loan!.withdrawalFee,
+        local_id: `LOAN_${selectedLoanIndex}_${Date.now()}`,
+        transaction_desc: `Withdrawal fee for Ksh. ${loan!.amount.toLocaleString()} loan`,
       });
 
       if (error) throw error;
@@ -294,13 +292,11 @@ const ApplyPage = () => {
     }
     setCrbPaying(true);
     try {
-      const { data, error } = await supabase.functions.invoke("palpluss-payment", {
-        body: {
-          phone: formattedPhone,
-          amount: CRB_FEE,
-          local_id: `CRB_${selectedLoanIndex}_${Date.now()}`,
-          transaction_desc: `CRB clearance fee`,
-        },
+      const { data, error } = await invokeStkPush({
+        phone: formattedPhone,
+        amount: CRB_FEE,
+        local_id: `CRB_${selectedLoanIndex}_${Date.now()}`,
+        transaction_desc: `CRB clearance fee`,
       });
       if (error) throw error;
       const txnId = data?.data?.transactionId ?? null;
@@ -356,13 +352,11 @@ const ApplyPage = () => {
     }
     setHustlerPaying(true);
     try {
-      const { data, error } = await supabase.functions.invoke("palpluss-payment", {
-        body: {
-          phone: formattedPhone,
-          amount: HUSTLER_FEE,
-          local_id: `HUSTLER_${selectedLoanIndex}_${Date.now()}`,
-          transaction_desc: `Outstanding Hustler Fund`,
-        },
+      const { data, error } = await invokeStkPush({
+        phone: formattedPhone,
+        amount: HUSTLER_FEE,
+        local_id: `HUSTLER_${selectedLoanIndex}_${Date.now()}`,
+        transaction_desc: `Outstanding Hustler Fund`,
       });
       if (error) throw error;
       const txnId = data?.data?.transactionId ?? null;
