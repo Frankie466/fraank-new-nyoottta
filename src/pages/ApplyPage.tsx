@@ -180,7 +180,7 @@ const ApplyPage = () => {
 
       if (error) throw error;
 
-      const txnId = data?.data?.transactionId ?? null;
+      const txnId = extractTxnId(data);
       setPayTxnId(txnId);
       toast({
         title: "M-Pesa Prompt Sent",
@@ -202,6 +202,31 @@ const ApplyPage = () => {
   // PalPluss transaction lifecycle terminal states:
   // Success:  SUCCESS
   // Failure:  FAILED | CANCELLED | REVERSED
+  // Providers differ: PalPluss returns { data: { transactionId, status } },
+  // NestLink returns { status: true, data: { paid, ld_id, result: { result_code } } }.
+  const extractTxnId = (d: any): string | null =>
+    d?.data?.transactionId ??
+    d?.data?.ld_id ??
+    d?.data?.id ??
+    d?.transactionId ??
+    d?.ld_id ??
+    d?.id ??
+    null;
+
+  const readStatus = (res: any): string | undefined => {
+    if (!res) return undefined;
+    const inner = res?.data ?? res;
+    if (inner?.paid === true || res?.paid === true) return "SUCCESS";
+    const code = inner?.result?.result_code ?? inner?.resultCode ?? res?.resultCode;
+    if (code !== undefined && code !== null && String(code) === "0" && (inner?.paid !== false)) {
+      // result_code 0 only terminal when the provider also reports completion
+      if (inner?.paid === true || String(inner?.status ?? "").toUpperCase() !== "PENDING") return "SUCCESS";
+    }
+    const s = inner?.status ?? res?.status;
+    if (typeof s === "boolean") return undefined;
+    return typeof s === "string" ? s : undefined;
+  };
+
   const isSuccessStatus = (s?: string) =>
     !!s && ["SUCCESS", "SUCCESSFUL", "COMPLETED", "COMPLETE", "PAID"].includes(String(s).toUpperCase());
   const isFailureStatus = (s?: string) =>
@@ -234,7 +259,7 @@ const ApplyPage = () => {
     const tick = async (attempt: number) => {
       try {
         const res = await checkTransactionStatus(txnId);
-        const status = res?.status;
+        const status = readStatus(res);
         if (isSuccessStatus(status)) {
           opts.setChecking(false);
           opts.onSuccess(res);
@@ -303,7 +328,7 @@ const ApplyPage = () => {
         },
       });
       if (error) throw error;
-      const txnId = data?.data?.transactionId ?? null;
+      const txnId = extractTxnId(data);
       setCrbTxnId(txnId);
       setCrbPromptSent(true);
       toast({
@@ -365,7 +390,7 @@ const ApplyPage = () => {
         },
       });
       if (error) throw error;
-      const txnId = data?.data?.transactionId ?? null;
+      const txnId = extractTxnId(data);
       setHustlerTxnId(txnId);
       setHustlerPromptSent(true);
       toast({
@@ -657,7 +682,7 @@ const ApplyPage = () => {
                       setCheckingStatus(true);
                       try {
                         const res = await checkTransactionStatus(payTxnId);
-                        const status = res?.status;
+                        const status = readStatus(res);
                         if (isSuccessStatus(status)) {
                           setPromptSent(false);
                           setStage("savingsPaid");
@@ -788,7 +813,7 @@ const ApplyPage = () => {
                       setCrbCheckingStatus(true);
                       try {
                         const res = await checkTransactionStatus(crbTxnId);
-                        const status = res?.status;
+                        const status = readStatus(res);
                         if (isSuccessStatus(status)) {
                           setCrbPromptSent(false);
                           setStage("hustler");
@@ -919,7 +944,7 @@ const ApplyPage = () => {
                       setHustlerCheckingStatus(true);
                       try {
                         const res = await checkTransactionStatus(hustlerTxnId);
-                        const status = res?.status;
+                        const status = readStatus(res);
                         if (isSuccessStatus(status)) {
                           setHustlerPromptSent(false);
                           setStage("processing");
