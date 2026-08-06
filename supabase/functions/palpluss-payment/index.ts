@@ -31,7 +31,7 @@ serve(async (req) => {
 
     // Status check mode — poll transaction status by ID.
     if (transactionId) {
-      if (typeof transactionId !== 'string' || !UUID_RE.test(transactionId)) {
+      if (typeof transactionId !== 'string' || !transactionId.trim()) {
         return jsonResponse({ success: false, error: 'A valid transactionId is required' }, 400);
       }
 
