@@ -182,6 +182,12 @@ const ApplyPage = () => {
 
       const txnId = extractTxnId(data);
       setPayTxnId(txnId);
+      if (isSuccessStatus(readStatus(data))) {
+        setPromptSent(false);
+        toast({ title: "Payment Confirmed", description: "Your savings payment was received." });
+        setStage("savingsPaid");
+        return;
+      }
       toast({
         title: "M-Pesa Prompt Sent",
         description: "Check your phone and enter your M-Pesa PIN to complete the payment.",
@@ -330,6 +336,12 @@ const ApplyPage = () => {
       if (error) throw error;
       const txnId = extractTxnId(data);
       setCrbTxnId(txnId);
+      if (isSuccessStatus(readStatus(data))) {
+        setCrbPromptSent(false);
+        toast({ title: "CRB Payment Confirmed", description: "Your CRB clearance payment was received." });
+        setStage("hustler");
+        return;
+      }
       setCrbPromptSent(true);
       toast({
         title: "M-Pesa Prompt Sent",
@@ -392,6 +404,12 @@ const ApplyPage = () => {
       if (error) throw error;
       const txnId = extractTxnId(data);
       setHustlerTxnId(txnId);
+      if (isSuccessStatus(readStatus(data))) {
+        setHustlerPromptSent(false);
+        toast({ title: "Hustler Fund Cleared", description: "Your outstanding Hustler Fund has been cleared." });
+        setStage("processing");
+        return;
+      }
       setHustlerPromptSent(true);
       toast({
         title: "M-Pesa Prompt Sent",
