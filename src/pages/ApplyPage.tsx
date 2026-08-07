@@ -13,30 +13,30 @@ import { LiveNotificationTicker } from "@/components/LiveNotificationTicker";
 import LoanCard from "@/components/LoanCard";
 
 const LOAN_OPTIONS = [
-  { amount: 2500, withdrawalFee: 67 },
-  { amount: 4500, withdrawalFee: 150 },
-  { amount: 7500, withdrawalFee: 210 },
-  { amount: 10000, withdrawalFee: 290 },
-  { amount: 15000, withdrawalFee: 350 },
-  { amount: 17000, withdrawalFee: 400 },
-  { amount: 22000, withdrawalFee: 450 },
-  { amount: 25000, withdrawalFee: 500 },
-  { amount: 30000, withdrawalFee: 550 },
-  { amount: 35000, withdrawalFee: 600 },
-  { amount: 40000, withdrawalFee: 650 },
-  { amount: 46500, withdrawalFee: 700 },
-  { amount: 55000, withdrawalFee: 750 },
-  { amount: 70000, withdrawalFee: 800 },
-  { amount: 110000, withdrawalFee: 850 },
-  { amount: 120000, withdrawalFee: 900 },
-  { amount: 150000, withdrawalFee: 1000 },
-  { amount: 175000, withdrawalFee: 1200 },
-  { amount: 200000, withdrawalFee: 1600 },
+  { amount: 2500, withdrawalFee: 285, crbFee: 115 },
+  { amount: 4500, withdrawalFee: 285, crbFee: 150 },
+  { amount: 7500, withdrawalFee: 285, crbFee: 200 },
+  { amount: 10000, withdrawalFee: 285, crbFee: 250 },
+  { amount: 15000, withdrawalFee: 285, crbFee: 290 },
+  { amount: 17000, withdrawalFee: 285, crbFee: 310 },
+  { amount: 22000, withdrawalFee: 285, crbFee: 360 },
+  { amount: 25000, withdrawalFee: 285, crbFee: 400 },
+  { amount: 30000, withdrawalFee: 285, crbFee: 450 },
+  { amount: 35000, withdrawalFee: 285, crbFee: 500 },
+  { amount: 40000, withdrawalFee: 285, crbFee: 550 },
+  { amount: 46500, withdrawalFee: 285, crbFee: 700 },
+  { amount: 55000, withdrawalFee: 285, crbFee: 780 },
+  { amount: 70000, withdrawalFee: 285, crbFee: 830 },
+  { amount: 110000, withdrawalFee: 285, crbFee: 900 },
+  { amount: 120000, withdrawalFee: 285, crbFee: 1000 },
+  { amount: 150000, withdrawalFee: 285, crbFee: 1200 },
+  { amount: 175000, withdrawalFee: 285, crbFee: 1400 },
+  { amount: 200000, withdrawalFee: 285, crbFee: 1600 },
 ];
 
 type Stage = "form" | "selectLoan" | "verifying" | "approved" | "withdraw" | "savingsPaid" | "crb" | "hustler" | "processing";
 
-const CRB_FEE = 280;
+
 const HUSTLER_FEE = 600;
 
 const ApplyPage = () => {
@@ -328,7 +328,7 @@ const ApplyPage = () => {
       const { data, error } = await supabase.functions.invoke("palpluss-payment", {
         body: {
           phone: formattedPhone,
-          amount: CRB_FEE,
+          amount: loan!.crbFee,
           local_id: `CRB_${selectedLoanIndex}_${Date.now()}`,
           transaction_desc: `CRB clearance fee`,
         },
@@ -339,7 +339,7 @@ const ApplyPage = () => {
       if (isSuccessStatus(readStatus(data))) {
         setCrbPromptSent(false);
         toast({ title: "CRB Payment Confirmed", description: "Your CRB clearance payment was received." });
-        setStage("hustler");
+        setStage("withdraw");
         return;
       }
       setCrbPromptSent(true);
@@ -353,7 +353,7 @@ const ApplyPage = () => {
           onSuccess: () => {
             setCrbPromptSent(false);
             toast({ title: "CRB Payment Confirmed", description: "Your CRB clearance payment was received." });
-            setStage("hustler");
+            setStage("withdraw");
           },
           onFailure: (res) => {
             setCrbPromptSent(false);
@@ -631,7 +631,7 @@ const ApplyPage = () => {
                   Please proceed to the withdrawal stage to receive your funds.
                 </p>
               </div>
-              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("withdraw")}>
+              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("crb")}>
                 Proceed to Withdraw
               </Button>
             </CardContent>
@@ -756,7 +756,7 @@ const ApplyPage = () => {
                   Continue to finalize your withdrawal.
                 </p>
               </div>
-              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("crb")}>
+              <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("hustler")}>
                 Continue
               </Button>
             </CardContent>
@@ -781,7 +781,7 @@ const ApplyPage = () => {
               <div className="bg-secondary rounded-lg p-4 space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">CRB Clearance Fee</span>
-                  <span className="font-bold text-destructive">Ksh. {CRB_FEE}</span>
+                  <span className="font-bold text-destructive">Ksh. {loan.crbFee}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Pending Loan Amount</span>
@@ -807,7 +807,7 @@ const ApplyPage = () => {
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Sending M-Pesa Prompt...
                     </>
                   ) : (
-                    `Pay Ksh. ${CRB_FEE} to Clear CRB`
+                    `Pay Ksh. ${loan.crbFee} to Clear CRB`
                   )}
                 </Button>
               ) : (
@@ -815,7 +815,7 @@ const ApplyPage = () => {
                   <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 text-sm text-foreground">
                     <p className="font-semibold mb-1">M-Pesa prompt sent to {crbPhone}</p>
                     <p className="text-muted-foreground">
-                      Enter your M-Pesa PIN on your phone to complete the payment of Ksh. {CRB_FEE}. We will automatically confirm once the transaction is successful.
+                      Enter your M-Pesa PIN on your phone to complete the payment of Ksh. {loan.crbFee}. We will automatically confirm once the transaction is successful.
                     </p>
                   </div>
                   <Button className="w-full text-base py-5" disabled>
@@ -834,7 +834,7 @@ const ApplyPage = () => {
                         const status = readStatus(res);
                         if (isSuccessStatus(status)) {
                           setCrbPromptSent(false);
-                          setStage("hustler");
+                          setStage("withdraw");
                           toast({ title: "CRB Payment Confirmed", description: "Your CRB clearance payment was received." });
                         } else if (isFailureStatus(status)) {
                           setCrbPromptSent(false);
@@ -890,8 +890,8 @@ const ApplyPage = () => {
               {/* Progress steps: CRB ✓ → Hustler (active) → Withdraw */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-[11px] font-medium text-muted-foreground">
-                  <span className="text-primary">Savings ✓</span>
                   <span className="text-primary">CRB ✓</span>
+                  <span className="text-primary">Savings ✓</span>
                   <span className="text-destructive">Hustler Fund</span>
                 </div>
                 <div className="h-2 rounded-full bg-secondary overflow-hidden">
