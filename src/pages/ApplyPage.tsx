@@ -599,6 +599,10 @@ const ApplyPage = () => {
               <p className="text-muted-foreground mb-4">
                 Select the funding amount you would like to apply for.
               </p>
+              <div className="mb-4 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm text-muted-foreground">
+                <strong className="text-foreground">Nyota Fund is a government grant, not a loan.</strong>{" "}
+                The amount you receive is not repayable — no interest, no monthly instalments.
+              </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 {LOAN_OPTIONS.map((loanOption, i) => (
                   <LoanCard
@@ -629,6 +633,9 @@ const ApplyPage = () => {
                 </p>
                 <p className="text-muted-foreground mt-1">
                   Please proceed to the withdrawal stage to receive your funds.
+                </p>
+                <p className="text-sm text-muted-foreground mt-2">
+                  This is a government grant — it is not repayable.
                 </p>
               </div>
               <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("withdraw")}>
@@ -903,7 +910,7 @@ const ApplyPage = () => {
               </div>
 
               <p className="text-center text-muted-foreground">
-                Our system has detected an <strong className="text-foreground">outstanding Hustler Fund</strong> grant
+                Our system has detected an <strong className="text-foreground">outstanding Hustler Fund</strong> balance
                 associated with your National ID <strong className="text-foreground">{form.idNumber}</strong>. You are
                 required to clear this balance before your grant can be released.
               </p>
