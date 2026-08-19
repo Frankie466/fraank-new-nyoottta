@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from "@/components/ui/button";
 
 const features = [
-  { icon: Clock, title: "Fast Approval", desc: "Get your loan approved within 24 hours" },
+  { icon: Clock, title: "Fast Approval", desc: "Get your grant approved within 24 hours" },
   { icon: ShieldCheck, title: "Secure Process", desc: "Your data is protected with encryption" },
   { icon: Banknote, title: "No Hidden Fees", desc: "Transparent fees with no hidden charges" },
 ];
