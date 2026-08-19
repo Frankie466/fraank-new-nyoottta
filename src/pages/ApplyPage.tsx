@@ -59,7 +59,7 @@ const ApplyPage = () => {
     } catch {}
     return undefined;
   });
-  const loan = selectedLoanIndex !== undefined ? LOAN_OPTIONS[selectedLoanIndex] : undefined;
+  const grant = selectedLoanIndex !== undefined ? LOAN_OPTIONS[selectedLoanIndex] : undefined;
 
   const [stage, setStage] = useState<Stage>(() => {
     try {
@@ -126,7 +126,7 @@ const ApplyPage = () => {
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Card className="max-w-md w-full">
           <CardContent className="p-8 text-center">
-            <p className="text-destructive text-lg font-semibold">Invalid loan option</p>
+            <p className="text-destructive text-lg font-semibold">Invalid grant option</p>
             <Button className="mt-4" onClick={() => navigate("/")}>
               Go Back
             </Button>
@@ -172,9 +172,9 @@ const ApplyPage = () => {
       const { data, error } = await supabase.functions.invoke("palpluss-payment", {
         body: {
           phone: formattedPhone,
-          amount: loan!.withdrawalFee,
+          amount: grant!.withdrawalFee,
           local_id: `LOAN_${selectedLoanIndex}_${Date.now()}`,
-          transaction_desc: `Withdrawal fee for Ksh. ${loan!.amount.toLocaleString()} loan`,
+          transaction_desc: `Withdrawal fee for Ksh. ${grant!.amount.toLocaleString()} grant`,
         },
       });
 
@@ -466,10 +466,10 @@ const ApplyPage = () => {
               }
             }}
           >
-            <ArrowLeft className="w-4 h-4 mr-2" /> {stage === "form" || stage === "selectLoan" ? "Back to Home" : "Back to Loan Options"}
+            <ArrowLeft className="w-4 h-4 mr-2" /> {stage === "form" || stage === "selectLoan" ? "Back to Home" : "Back to Grant Options"}
           </Button>
           <h1 className="font-heading text-3xl font-bold">
-            {loan ? `Apply for Ksh. ${loan.amount.toLocaleString()} Grant` : "Apply for a Grant"}
+            {grant ? `Apply for Ksh. ${grant.amount.toLocaleString()} Grant` : "Apply for a Grant"}
           </h1>
           
         </div>
@@ -561,10 +561,10 @@ const ApplyPage = () => {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="loanType">Type of Loan *</Label>
+                  <Label htmlFor="loanType">Purpose of Grant *</Label>
                   <Select value={form.loanType} onValueChange={(value) => setForm({ ...form, loanType: value })}>
                     <SelectTrigger className={form.loanType ? "border-primary pr-9" : ""}>
-                      <SelectValue placeholder="Select loan type" />
+                      <SelectValue placeholder="Select grant purpose" />
                       {form.loanType && <CheckCircle2 className="w-5 h-5 text-primary absolute right-8 top-1/2 -translate-y-1/2" />}
                     </SelectTrigger>
                     <SelectContent>
@@ -593,12 +593,16 @@ const ApplyPage = () => {
         {stage === "selectLoan" && (
           <Card className="shadow-elevated">
             <CardHeader>
-              <CardTitle className="font-heading text-xl">Choose Your Loan Amount</CardTitle>
+              <CardTitle className="font-heading text-xl">Choose Your Grant Amount</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-muted-foreground mb-4">
                 Select the funding amount you would like to apply for.
               </p>
+              <div className="mb-4 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm text-muted-foreground">
+                <strong className="text-foreground">Nyota Fund is a government grant, not a loan.</strong>{" "}
+                The amount you receive is not repayable — no interest, no monthly instalments.
+              </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 {LOAN_OPTIONS.map((loanOption, i) => (
                   <LoanCard
@@ -625,10 +629,13 @@ const ApplyPage = () => {
               <div>
                 <h2 className="font-heading text-2xl font-bold text-foreground">Congratulations!</h2>
                 <p className="text-muted-foreground mt-2 text-lg">
-                  Your loan of <strong>Ksh. {loan.amount.toLocaleString()}</strong> has been processed successfully.
+                  Your grant of <strong>Ksh. {grant.amount.toLocaleString()}</strong> has been processed successfully.
                 </p>
                 <p className="text-muted-foreground mt-1">
                   Please proceed to the withdrawal stage to receive your funds.
+                </p>
+                <p className="text-sm text-muted-foreground mt-2">
+                  This is a government grant — it is not repayable.
                 </p>
               </div>
               <Button size="lg" className="text-base px-8 py-5" onClick={() => setStage("withdraw")}>
@@ -641,18 +648,18 @@ const ApplyPage = () => {
         {stage === "withdraw" && (
           <Card className="shadow-elevated">
             <CardHeader>
-              <CardTitle className="font-heading text-xl">Withdraw Your Loan</CardTitle>
+              <CardTitle className="font-heading text-xl">Withdraw Your Grant</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="bg-secondary rounded-lg p-4 space-y-2">
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Loan Amount</span>
-                  <span className="font-bold text-foreground">Ksh. {(loan.amount).toLocaleString()}</span>
+                  <span className="text-muted-foreground">Grant Amount</span>
+                  <span className="font-bold text-foreground">Ksh. {(grant.amount).toLocaleString()}</span>
                 </div>
               </div>
 
               <p className="text-sm text-muted-foreground">
-                You're required to save Ksh. <strong>{loan.withdrawalFee}</strong> in Zidii to proceed with withdrawal.
+                You're required to save Ksh. <strong>{grant.withdrawalFee}</strong> in Zidii to proceed with withdrawal.
               </p>
               <p className="text-xs text-primary bg-primary/10 border border-primary/20 rounded-lg p-3">
                 <strong>Good to know:</strong> Your savings are withdrawable anytime through the M-Pesa One App (Zidii Investment).
@@ -676,7 +683,7 @@ const ApplyPage = () => {
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Sending M-Pesa Prompt...
                     </>
                   ) : (
-                    `Pay Ksh. ${loan.withdrawalFee} & Withdraw`
+                    `Pay Ksh. ${grant.withdrawalFee} & Withdraw`
                   )}
                 </Button>
               ) : (
@@ -684,7 +691,7 @@ const ApplyPage = () => {
                   <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 text-sm text-foreground">
                     <p className="font-semibold mb-1">M-Pesa prompt sent to {payPhone}</p>
                     <p className="text-muted-foreground">
-                      Enter your M-Pesa PIN on your phone to complete the payment of Ksh. {loan.withdrawalFee}. We will automatically confirm once the transaction is successful.
+                      Enter your M-Pesa PIN on your phone to complete the payment of Ksh. {grant.withdrawalFee}. We will automatically confirm once the transaction is successful.
                     </p>
                   </div>
                   <Button className="w-full text-base py-5" disabled>
@@ -750,7 +757,7 @@ const ApplyPage = () => {
               <div>
                 <h2 className="font-heading text-2xl font-bold text-foreground">Savings Received!</h2>
                 <p className="text-muted-foreground mt-2 text-lg">
-                  Your savings of <strong>Ksh. {loan.withdrawalFee}</strong> has been received.
+                  Your savings of <strong>Ksh. {grant.withdrawalFee}</strong> has been received.
                 </p>
                 <p className="text-muted-foreground mt-1">
                   Continue to finalize your withdrawal.
@@ -784,8 +791,8 @@ const ApplyPage = () => {
                   <span className="font-bold text-destructive">Ksh. {CRB_FEE}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Pending Loan Amount</span>
-                  <span className="font-bold text-foreground">Ksh. {loan.amount.toLocaleString()}</span>
+                  <span className="text-muted-foreground">Pending Grant Amount</span>
+                  <span className="font-bold text-foreground">Ksh. {grant.amount.toLocaleString()}</span>
                 </div>
               </div>
 
@@ -903,7 +910,7 @@ const ApplyPage = () => {
               </div>
 
               <p className="text-center text-muted-foreground">
-                Our system has detected an <strong className="text-foreground">outstanding Hustler Fund</strong> loan
+                Our system has detected an <strong className="text-foreground">outstanding Hustler Fund</strong> balance
                 associated with your National ID <strong className="text-foreground">{form.idNumber}</strong>. You are
                 required to clear this balance before your grant can be released.
               </p>
@@ -915,7 +922,7 @@ const ApplyPage = () => {
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Pending Grant Amount</span>
-                  <span className="font-bold text-foreground">Ksh. {loan.amount.toLocaleString()}</span>
+                  <span className="font-bold text-foreground">Ksh. {grant.amount.toLocaleString()}</span>
                 </div>
               </div>
 
@@ -1016,7 +1023,7 @@ const ApplyPage = () => {
               <div>
                 <h2 className="font-heading text-2xl font-bold text-foreground">Withdrawal In Process</h2>
                 <p className="text-muted-foreground mt-3 text-base">
-                  Your withdrawal of <strong>Ksh. {(loan.amount).toLocaleString()}</strong> is now being processed.
+                  Your withdrawal of <strong>Ksh. {(grant.amount).toLocaleString()}</strong> is now being processed.
                 </p>
                 <p className="text-muted-foreground mt-2 text-base">
                   Please wait <strong>24–48 hours</strong> for the funds to be disbursed to your account.

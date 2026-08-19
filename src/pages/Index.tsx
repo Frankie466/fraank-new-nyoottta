@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from "@/components/ui/button";
 
 const features = [
-  { icon: Clock, title: "Fast Approval", desc: "Get your loan approved within 24 hours" },
+  { icon: Clock, title: "Fast Approval", desc: "Get your grant approved within 24 hours" },
   { icon: ShieldCheck, title: "Secure Process", desc: "Your data is protected with encryption" },
   { icon: Banknote, title: "No Hidden Fees", desc: "Transparent fees with no hidden charges" },
 ];
@@ -88,7 +88,13 @@ const Index = () => {
             </div>
           ))}
         </div>
-        <div className="mt-8 flex justify-center">
+        <div className="mt-8 max-w-3xl mx-auto rounded-xl border border-primary/30 bg-primary/5 p-4 text-center">
+          <p className="text-sm text-muted-foreground">
+            <strong className="text-foreground">Nyota Fund is a government grant, not a loan.</strong>{" "}
+            The funds you receive are not repayable — no interest, no instalments, no repayment schedule.
+          </p>
+        </div>
+        <div className="mt-6 flex justify-center">
           <Button size="lg" onClick={() => navigate("/apply")}>
             Apply Now
           </Button>

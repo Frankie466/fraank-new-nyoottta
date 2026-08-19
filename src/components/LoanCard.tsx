@@ -25,7 +25,7 @@ const LoanCard = ({ amount, selected, onSelect }: LoanCardProps) => {
             <CheckCircle className="w-6 h-6 text-primary" />
           </div>
         )}
-        <p className="text-sm font-medium text-muted-foreground mb-1">Loan Amount</p>
+        <p className="text-sm font-medium text-muted-foreground mb-1">Grant Amount</p>
         <p className="text-3xl font-heading font-bold text-foreground">
           Ksh. {amount.toLocaleString()}
         </p>
@@ -44,7 +44,7 @@ const LoanCard = ({ amount, selected, onSelect }: LoanCardProps) => {
             onSelect();
           }}
         >
-          {selected ? "Selected" : "Select Loan"}
+          {selected ? "Selected" : "Select Grant"}
         </Button>
       </CardContent>
     </Card>
