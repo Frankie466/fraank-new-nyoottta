@@ -159,7 +159,7 @@ const Index = () => {
         <div className="max-w-3xl mx-auto text-center">
           <h2 className="font-heading text-2xl font-bold text-foreground mb-3">Contact Us</h2>
           <p className="text-sm text-muted-foreground">Questions about your application? Reach our support team.</p>
-          <p className="mt-2 text-sm text-foreground font-medium">Email: support@nyotayouthfund.co.ke &nbsp;•&nbsp; Phone: +254 700 000 000</p>
+          <p className="mt-2 text-sm text-foreground font-medium">Email us: support.nyotayouthfund@gmail.com</p>
         </div>
       </section>
 
