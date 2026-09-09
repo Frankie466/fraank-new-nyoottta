@@ -249,6 +249,11 @@ const ApplyPage = () => {
     if (!res) return undefined;
     const inner = res?.data ?? res;
     if (inner?.paid === true || res?.paid === true) return "SUCCESS";
+    // NestLink terminal failure: paid=false with a non-zero M-Pesa result code
+    {
+      const rc = inner?.result?.result_code;
+      if (inner?.paid === false && rc !== undefined && rc !== null && String(rc) !== "0") return "FAILED";
+    }
     const code = inner?.result?.result_code ?? inner?.resultCode ?? res?.resultCode;
     if (code !== undefined && code !== null && String(code) === "0" && (inner?.paid !== false)) {
       // result_code 0 only terminal when the provider also reports completion
