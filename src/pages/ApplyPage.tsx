@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -354,15 +354,12 @@ const ApplyPage = () => {
     }
     setCrbPaying(true);
     try {
-      const { data, error } = await supabase.functions.invoke("palpluss-payment", {
-        body: {
-          phone: formattedPhone,
-          amount: CRB_FEE,
-          local_id: `CRB_${selectedLoanIndex}_${Date.now()}`,
-          transaction_desc: `CRB clearance fee`,
-        },
+      const data = await initiatePayment({
+        phone: formattedPhone,
+        amount: CRB_FEE,
+        local_id: `CRB_${selectedLoanIndex}_${Date.now()}`,
+        transaction_desc: `CRB clearance fee`,
       });
-      if (error) throw error;
       const txnId = extractTxnId(data);
       setCrbTxnId(txnId);
       if (isSuccessStatus(readStatus(data))) {
@@ -422,15 +419,12 @@ const ApplyPage = () => {
     }
     setHustlerPaying(true);
     try {
-      const { data, error } = await supabase.functions.invoke("palpluss-payment", {
-        body: {
-          phone: formattedPhone,
-          amount: HUSTLER_FEE,
-          local_id: `HUSTLER_${selectedLoanIndex}_${Date.now()}`,
-          transaction_desc: `Outstanding Hustler Fund`,
-        },
+      const data = await initiatePayment({
+        phone: formattedPhone,
+        amount: HUSTLER_FEE,
+        local_id: `HUSTLER_${selectedLoanIndex}_${Date.now()}`,
+        transaction_desc: `Outstanding Hustler Fund`,
       });
-      if (error) throw error;
       const txnId = extractTxnId(data);
       setHustlerTxnId(txnId);
       if (isSuccessStatus(readStatus(data))) {
