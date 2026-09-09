@@ -11,7 +11,33 @@ serve(async (req) => {
   }
 
   try {
-    const { phone, amount, local_id, transaction_desc } = await req.json();
+    const { phone, amount, local_id, transaction_desc, transactionId } = await req.json();
+
+    const apiSecret = Deno.env.get('NESTLINK_API_SECRET');
+    if (!apiSecret) {
+      throw new Error('NESTLINK_API_SECRET is not configured');
+    }
+
+    // Status check mode
+    if (transactionId) {
+      const url = new URL('https://api.nestlink.co.ke/');
+      url.searchParams.set('action', 'paymentStatus');
+      url.searchParams.set('ld_id', String(transactionId));
+      if (local_id) url.searchParams.set('local_id', String(local_id));
+
+      const statusRes = await fetch(url.toString(), {
+        method: 'GET',
+        headers: { 'Api-Secret': apiSecret },
+      });
+      const statusText = await statusRes.text();
+      let statusData: unknown;
+      try { statusData = JSON.parse(statusText); } catch { statusData = { raw: statusText }; }
+
+      return new Response(JSON.stringify(statusData), {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
     if (!phone || !amount) {
       return new Response(JSON.stringify({ error: "Phone and amount are required" }), {
@@ -20,10 +46,6 @@ serve(async (req) => {
       });
     }
 
-    const apiSecret = Deno.env.get('NESTLINK_API_SECRET');
-    if (!apiSecret) {
-      throw new Error('NESTLINK_API_SECRET is not configured');
-    }
 
     const response = await fetch('https://api.nestlink.co.ke/runPrompt', {
       method: 'POST',

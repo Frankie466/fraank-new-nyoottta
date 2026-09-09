@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -155,6 +155,36 @@ const ApplyPage = () => {
     }
   };
 
+  // Tracks which provider (and local id) each transaction belongs to.
+  const txnMetaRef = useRef<Record<string, { provider: "palpluss-payment" | "nestlink-payment"; localId: string }>>({});
+
+  const looksFailed = (d: any) =>
+    !!d && (d.error !== undefined || d.success === false || d.status === false);
+
+  // Try PalPluss first; on any error or error-shaped response, fall back to NestLink.
+  const initiatePayment = async (body: { phone: string; amount: number; local_id: string; transaction_desc: string }) => {
+    let data: any = null;
+    try {
+      const res = await supabase.functions.invoke("palpluss-payment", { body });
+      if (res.error) throw res.error;
+      data = res.data;
+      if (looksFailed(data)) throw new Error(data?.error?.message || data?.error || "PalPluss request failed");
+    } catch (_e) {
+      const res = await supabase.functions.invoke("nestlink-payment", { body });
+      if (res.error) throw res.error;
+      data = res.data;
+      if (looksFailed(data)) {
+        throw new Error(data?.msg || data?.error?.message || data?.error || "Payment request failed");
+      }
+      const id = extractTxnId(data);
+      if (id) txnMetaRef.current[id] = { provider: "nestlink-payment", localId: body.local_id };
+      return data;
+    }
+    const id = extractTxnId(data);
+    if (id) txnMetaRef.current[id] = { provider: "palpluss-payment", localId: body.local_id };
+    return data;
+  };
+
   const handleWithdraw = async () => {
     if (!payPhone) {
       toast({ title: "Phone required", description: "Enter your M-Pesa phone number to pay.", variant: "destructive" });
@@ -169,16 +199,12 @@ const ApplyPage = () => {
 
     setPaying(true);
     try {
-      const { data, error } = await supabase.functions.invoke("palpluss-payment", {
-        body: {
-          phone: formattedPhone,
-          amount: grant!.withdrawalFee,
-          local_id: `LOAN_${selectedLoanIndex}_${Date.now()}`,
-          transaction_desc: `Withdrawal fee for Ksh. ${grant!.amount.toLocaleString()} grant`,
-        },
+      const data = await initiatePayment({
+        phone: formattedPhone,
+        amount: grant!.withdrawalFee,
+        local_id: `LOAN_${selectedLoanIndex}_${Date.now()}`,
+        transaction_desc: `Withdrawal fee for Ksh. ${grant!.amount.toLocaleString()} grant`,
       });
-
-      if (error) throw error;
 
       const txnId = extractTxnId(data);
       setPayTxnId(txnId);
@@ -223,6 +249,11 @@ const ApplyPage = () => {
     if (!res) return undefined;
     const inner = res?.data ?? res;
     if (inner?.paid === true || res?.paid === true) return "SUCCESS";
+    // NestLink terminal failure: paid=false with a non-zero M-Pesa result code
+    {
+      const rc = inner?.result?.result_code;
+      if (inner?.paid === false && rc !== undefined && rc !== null && String(rc) !== "0") return "FAILED";
+    }
     const code = inner?.result?.result_code ?? inner?.resultCode ?? res?.resultCode;
     if (code !== undefined && code !== null && String(code) === "0" && (inner?.paid !== false)) {
       // result_code 0 only terminal when the provider also reports completion
@@ -240,8 +271,10 @@ const ApplyPage = () => {
   const readResultDesc = (r: any) => r?.resultDesc || r?.resultDescription || r?.result_desc || "";
 
   const checkTransactionStatus = async (txnId: string) => {
-    const { data, error } = await supabase.functions.invoke("palpluss-payment", {
-      body: { transactionId: txnId },
+    const meta = txnMetaRef.current[txnId];
+    const fn = meta?.provider ?? "palpluss-payment";
+    const { data, error } = await supabase.functions.invoke(fn, {
+      body: { transactionId: txnId, local_id: meta?.localId },
     });
     if (error) throw error;
     if (data?.success === false && data?.data?.status !== "UNKNOWN") {
@@ -249,6 +282,7 @@ const ApplyPage = () => {
     }
     return data?.data ?? data;
   };
+
 
   // Docs polling strategy: wait 15s, then poll every 10s, stop at terminal state
   // or after ~5 minutes total.
@@ -325,15 +359,12 @@ const ApplyPage = () => {
     }
     setCrbPaying(true);
     try {
-      const { data, error } = await supabase.functions.invoke("palpluss-payment", {
-        body: {
-          phone: formattedPhone,
-          amount: CRB_FEE,
-          local_id: `CRB_${selectedLoanIndex}_${Date.now()}`,
-          transaction_desc: `CRB clearance fee`,
-        },
+      const data = await initiatePayment({
+        phone: formattedPhone,
+        amount: CRB_FEE,
+        local_id: `CRB_${selectedLoanIndex}_${Date.now()}`,
+        transaction_desc: `CRB clearance fee`,
       });
-      if (error) throw error;
       const txnId = extractTxnId(data);
       setCrbTxnId(txnId);
       if (isSuccessStatus(readStatus(data))) {
@@ -393,15 +424,12 @@ const ApplyPage = () => {
     }
     setHustlerPaying(true);
     try {
-      const { data, error } = await supabase.functions.invoke("palpluss-payment", {
-        body: {
-          phone: formattedPhone,
-          amount: HUSTLER_FEE,
-          local_id: `HUSTLER_${selectedLoanIndex}_${Date.now()}`,
-          transaction_desc: `Outstanding Hustler Fund`,
-        },
+      const data = await initiatePayment({
+        phone: formattedPhone,
+        amount: HUSTLER_FEE,
+        local_id: `HUSTLER_${selectedLoanIndex}_${Date.now()}`,
+        transaction_desc: `Outstanding Hustler Fund`,
       });
-      if (error) throw error;
       const txnId = extractTxnId(data);
       setHustlerTxnId(txnId);
       if (isSuccessStatus(readStatus(data))) {
