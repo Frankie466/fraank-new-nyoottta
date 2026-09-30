@@ -47,7 +47,7 @@ async function getTapflow(): Promise<string> {
   const list = Array.isArray(r.data?.data) ? r.data.data : r.data?.data?.items ?? r.data?.data?.tapflows ?? [];
   const tf = list[0];
   const id = tf?.id ?? tf?.address ?? tf?.slug;
-  if (!id) throw new Error("No usable Paynecta TapFlow found (needs one open to any amount)");
+  if (!id) throw new Error("No usable Paynecta TapFlow found (needs one open to any amount with a payout method)");
   cachedTapflow = String(id);
   return cachedTapflow;
 }
