@@ -161,10 +161,8 @@ const ApplyPage = () => {
   const looksFailed = (d: any) =>
     !!d && (d.error !== undefined || d.success === false || d.status === false);
 
-  // Try PalPluss first, then NestLink, then Paynecta (hosted checkout page) as last resort.
+  // Try NestLink first, then Paynecta (hosted checkout page), then PalPluss last.
   const initiatePayment = async (body: { phone: string; amount: number; local_id: string; transaction_desc: string }) => {
-    // Open a blank tab now (while the click is still "fresh") in case we need Paynecta.
-    let popup: Window | null = null;
     const tryProvider = async (fn: "palpluss-payment" | "nestlink-payment") => {
       const res = await supabase.functions.invoke(fn, { body });
       if (res.error) throw res.error;
@@ -175,28 +173,37 @@ const ApplyPage = () => {
       return data;
     };
     try {
-      return await tryProvider("palpluss-payment");
-    } catch (_e) { /* fall through */ }
-    try {
       return await tryProvider("nestlink-payment");
     } catch (_e) { /* fall through */ }
 
-    popup = window.open("", "_blank");
-    const returnUrl = window.location.origin.startsWith("https://") ? window.location.href : undefined;
-    const res = await supabase.functions.invoke("paynecta-payment", {
-      body: { amount: body.amount, local_id: body.local_id, return_url: returnUrl },
-    });
-    const data = res.data;
-    if (res.error || looksFailed(data) || !data?.data?.checkoutUrl) {
-      popup?.close();
-      throw new Error(data?.error || "Payment request failed. Please try again.");
+    // Paynecta: hosted checkout page. Open a blank tab now (while the click is still "fresh").
+    {
+      const popup = window.open("", "_blank");
+      try {
+        const returnUrl = window.location.origin.startsWith("https://") ? window.location.href : undefined;
+        const res = await supabase.functions.invoke("paynecta-payment", {
+          body: { amount: body.amount, local_id: body.local_id, return_url: returnUrl },
+        });
+        const data = res.data;
+        if (res.error || looksFailed(data) || !data?.data?.checkoutUrl) {
+          throw new Error(data?.error || "Payment request failed. Please try again.");
+        }
+        const id = data.data.transactionId;
+        txnMetaRef.current[id] = { provider: "paynecta-payment", localId: body.local_id };
+        if (popup) popup.location.href = data.data.checkoutUrl;
+        else window.location.href = data.data.checkoutUrl;
+        toast({ title: "Complete payment", description: "Enter your M-Pesa number on the payment page that opened, then approve the prompt." });
+        return data;
+      } catch (e) {
+        popup?.close();
+        // fall through to PalPluss
+        if (e instanceof Error && e.message === "Payment request failed. Please try again.") {
+          // continue to PalPluss below
+        }
+      }
     }
-    const id = data.data.transactionId;
-    txnMetaRef.current[id] = { provider: "paynecta-payment", localId: body.local_id };
-    if (popup) popup.location.href = data.data.checkoutUrl;
-    else window.location.href = data.data.checkoutUrl;
-    toast({ title: "Complete payment", description: "Enter your M-Pesa number on the payment page that opened, then approve the prompt." });
-    return data;
+
+    return await tryProvider("palpluss-payment");
   };
 
   const handleWithdraw = async () => {
