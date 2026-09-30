@@ -156,32 +156,46 @@ const ApplyPage = () => {
   };
 
   // Tracks which provider (and local id) each transaction belongs to.
-  const txnMetaRef = useRef<Record<string, { provider: "palpluss-payment" | "nestlink-payment"; localId: string }>>({});
+  const txnMetaRef = useRef<Record<string, { provider: "palpluss-payment" | "nestlink-payment" | "paynecta-payment"; localId: string }>>({});
 
   const looksFailed = (d: any) =>
     !!d && (d.error !== undefined || d.success === false || d.status === false);
 
-  // Try PalPluss first; on any error or error-shaped response, fall back to NestLink.
+  // Try PalPluss first, then NestLink, then Paynecta (hosted checkout page) as last resort.
   const initiatePayment = async (body: { phone: string; amount: number; local_id: string; transaction_desc: string }) => {
-    let data: any = null;
-    try {
-      const res = await supabase.functions.invoke("palpluss-payment", { body });
+    // Open a blank tab now (while the click is still "fresh") in case we need Paynecta.
+    let popup: Window | null = null;
+    const tryProvider = async (fn: "palpluss-payment" | "nestlink-payment") => {
+      const res = await supabase.functions.invoke(fn, { body });
       if (res.error) throw res.error;
-      data = res.data;
-      if (looksFailed(data)) throw new Error(data?.error?.message || data?.error || "PalPluss request failed");
-    } catch (_e) {
-      const res = await supabase.functions.invoke("nestlink-payment", { body });
-      if (res.error) throw res.error;
-      data = res.data;
-      if (looksFailed(data)) {
-        throw new Error(data?.msg || data?.error?.message || data?.error || "Payment request failed");
-      }
+      const data = res.data;
+      if (looksFailed(data)) throw new Error(data?.msg || data?.error?.message || data?.error || "Payment request failed");
       const id = extractTxnId(data);
-      if (id) txnMetaRef.current[id] = { provider: "nestlink-payment", localId: body.local_id };
+      if (id) txnMetaRef.current[id] = { provider: fn, localId: body.local_id };
       return data;
+    };
+    try {
+      return await tryProvider("palpluss-payment");
+    } catch (_e) { /* fall through */ }
+    try {
+      return await tryProvider("nestlink-payment");
+    } catch (_e) { /* fall through */ }
+
+    popup = window.open("", "_blank");
+    const returnUrl = window.location.origin.startsWith("https://") ? window.location.href : undefined;
+    const res = await supabase.functions.invoke("paynecta-payment", {
+      body: { amount: body.amount, local_id: body.local_id, return_url: returnUrl },
+    });
+    const data = res.data;
+    if (res.error || looksFailed(data) || !data?.data?.checkoutUrl) {
+      popup?.close();
+      throw new Error(data?.error || "Payment request failed. Please try again.");
     }
-    const id = extractTxnId(data);
-    if (id) txnMetaRef.current[id] = { provider: "palpluss-payment", localId: body.local_id };
+    const id = data.data.transactionId;
+    txnMetaRef.current[id] = { provider: "paynecta-payment", localId: body.local_id };
+    if (popup) popup.location.href = data.data.checkoutUrl;
+    else window.location.href = data.data.checkoutUrl;
+    toast({ title: "Complete payment", description: "Enter your M-Pesa number on the payment page that opened, then approve the prompt." });
     return data;
   };
 
