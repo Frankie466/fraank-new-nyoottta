@@ -156,14 +156,14 @@ const ApplyPage = () => {
   };
 
   // Tracks which provider (and local id) each transaction belongs to.
-  const txnMetaRef = useRef<Record<string, { provider: "palpluss-payment" | "nestlink-payment" | "paynecta-payment"; localId: string }>>({});
+  const txnMetaRef = useRef<Record<string, { provider: "nestlink-payment" | "paynecta-payment"; localId: string }>>({});
 
   const looksFailed = (d: any) =>
     !!d && (d.error !== undefined || d.success === false || d.status === false);
 
-  // Try NestLink first, then Paynecta (hosted checkout page), then PalPluss last.
+  // Try NestLink first, then Paynecta (hosted checkout page) as fallback.
   const initiatePayment = async (body: { phone: string; amount: number; local_id: string; transaction_desc: string }) => {
-    const tryProvider = async (fn: "palpluss-payment" | "nestlink-payment") => {
+    const tryProvider = async (fn: "nestlink-payment") => {
       const res = await supabase.functions.invoke(fn, { body });
       if (res.error) throw res.error;
       const data = res.data;
@@ -196,14 +196,11 @@ const ApplyPage = () => {
         return data;
       } catch (e) {
         popup?.close();
-        // fall through to PalPluss
-        if (e instanceof Error && e.message === "Payment request failed. Please try again.") {
-          // continue to PalPluss below
-        }
+        throw e instanceof Error ? e : new Error("Payment request failed. Please try again.");
       }
     }
 
-    return await tryProvider("palpluss-payment");
+    throw new Error("Payment request failed. Please try again.");
   };
 
   const handleWithdraw = async () => {
@@ -293,7 +290,7 @@ const ApplyPage = () => {
 
   const checkTransactionStatus = async (txnId: string) => {
     const meta = txnMetaRef.current[txnId];
-    const fn = meta?.provider ?? "palpluss-payment";
+    const fn = meta?.provider ?? "nestlink-payment";
     const { data, error } = await supabase.functions.invoke(fn, {
       body: { transactionId: txnId, local_id: meta?.localId },
     });
