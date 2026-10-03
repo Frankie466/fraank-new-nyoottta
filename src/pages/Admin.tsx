@@ -8,12 +8,11 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
-type Provider = "nestlink-payment" | "paynecta-payment" | "palpluss-payment";
+type Provider = "nestlink-payment" | "paynecta-payment";
 
 const PROVIDERS: { value: Provider; label: string }[] = [
   { value: "nestlink-payment", label: "NestLink (1st)" },
   { value: "paynecta-payment", label: "Paynecta (2nd)" },
-  { value: "palpluss-payment", label: "Palpluss (3rd)" },
 ];
 
 const Admin = () => {
@@ -104,7 +103,7 @@ const Admin = () => {
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-muted-foreground">Fallback order in the app: NestLink → Paynecta → Palpluss</p>
+              <p className="text-xs text-muted-foreground">Fallback order in the app: NestLink → Paynecta</p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="phone">Phone Number</Label>
