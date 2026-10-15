@@ -104,7 +104,7 @@ const Admin = () => {
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-muted-foreground">Fallback order in the app: NestLink → Paynecta</p>
+              <p className="text-xs text-muted-foreground">Fallback order in the app: NestLink → Palpluss → Paynecta</p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="phone">Phone Number</Label>
