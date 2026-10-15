@@ -286,7 +286,7 @@ const ApplyPage = () => {
   };
 
   const isSuccessStatus = (s?: string) =>
-    !!s && ["SUCCESS", "SUCCESSFUL", "COMPLETED", "COMPLETE", "PAID"].includes(String(s).toUpperCase());
+    !!s && ["SUCCESS", "SUCCESSFUL", "SUCCEEDED", "COMPLETED", "COMPLETE", "PAID"].includes(String(s).toUpperCase());
   const isFailureStatus = (s?: string) =>
     !!s && ["FAILED", "FAILURE", "CANCELLED", "CANCELED", "ERROR", "REJECTED", "EXPIRED", "TIMEOUT", "REVERSED"].includes(String(s).toUpperCase());
   const readResultDesc = (r: any) => r?.resultDesc || r?.resultDescription || r?.result_desc || "";
