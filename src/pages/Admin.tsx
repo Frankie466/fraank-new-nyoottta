@@ -20,7 +20,7 @@ const Admin = () => {
   const { toast } = useToast();
   const [phone, setPhone] = useState("");
   const [amount, setAmount] = useState("");
-  const [provider, setProvider] = useState<Provider>("nestlink-payment");
+  const [provider, setProvider] = useState<Provider>("palpluss-payment");
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(false);
   const [response, setResponse] = useState<any>(null);
