@@ -59,7 +59,26 @@ serve(async (req) => {
         });
       }
 
-      return jsonResponse(statusData);
+      console.log('Palpluss status response:', statusText);
+      const t = statusData?.data?.transaction ?? statusData?.data ?? statusData?.transaction ?? statusData ?? {};
+      const rawStatus = String(t?.status ?? t?.state ?? '').toUpperCase();
+      const rc = t?.resultCode ?? t?.result_code ?? t?.ResultCode;
+      let status = 'PENDING';
+      if (['SUCCESS', 'SUCCESSFUL', 'SUCCEEDED', 'COMPLETED', 'COMPLETE', 'PAID'].includes(rawStatus)) status = 'SUCCESS';
+      else if (['FAILED', 'FAILURE', 'CANCELLED', 'CANCELED', 'REVERSED', 'EXPIRED', 'TIMEOUT', 'REJECTED', 'ERROR'].includes(rawStatus)) status = 'FAILED';
+      else if (rc !== undefined && rc !== null && rc !== '' && rawStatus !== 'PENDING' && rawStatus !== 'PROCESSING' && rawStatus !== 'QUEUED') {
+        status = String(rc) === '0' ? 'SUCCESS' : 'FAILED';
+      }
+      return jsonResponse({
+        success: true,
+        data: {
+          transactionId,
+          status,
+          resultCode: rc,
+          resultDescription: t?.resultDesc ?? t?.resultDescription ?? t?.result_desc ?? '',
+          raw: statusData,
+        },
+      });
     }
 
     if (typeof phone !== 'string' || !phone.trim() || amount === undefined || Number.isNaN(Number(amount))) {
