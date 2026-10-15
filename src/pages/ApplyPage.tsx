@@ -156,14 +156,14 @@ const ApplyPage = () => {
   };
 
   // Tracks which provider (and local id) each transaction belongs to.
-  const txnMetaRef = useRef<Record<string, { provider: "nestlink-payment" | "paynecta-payment"; localId: string }>>({});
+  const txnMetaRef = useRef<Record<string, { provider: "palpluss-payment" | "nestlink-payment" | "paynecta-payment"; localId: string }>>({});
 
   const looksFailed = (d: any) =>
     !!d && (d.error !== undefined || d.success === false || d.status === false);
 
-  // Try NestLink first, then Paynecta (hosted checkout page) as fallback.
+  // Try PalPluss first, then NestLink, then Paynecta (hosted checkout page) as last resort.
   const initiatePayment = async (body: { phone: string; amount: number; local_id: string; transaction_desc: string }) => {
-    const tryProvider = async (fn: "nestlink-payment") => {
+    const tryProvider = async (fn: "palpluss-payment" | "nestlink-payment") => {
       const res = await supabase.functions.invoke(fn, { body });
       if (res.error) throw res.error;
       const data = res.data;
@@ -172,6 +172,9 @@ const ApplyPage = () => {
       if (id) txnMetaRef.current[id] = { provider: fn, localId: body.local_id };
       return data;
     };
+    try {
+      return await tryProvider("palpluss-payment");
+    } catch (_e) { /* fall through */ }
     try {
       return await tryProvider("nestlink-payment");
     } catch (_e) { /* fall through */ }

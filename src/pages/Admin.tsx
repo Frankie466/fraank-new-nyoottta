@@ -8,18 +8,19 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
-type Provider = "nestlink-payment" | "paynecta-payment";
+type Provider = "palpluss-payment" | "nestlink-payment" | "paynecta-payment";
 
 const PROVIDERS: { value: Provider; label: string }[] = [
-  { value: "nestlink-payment", label: "NestLink (1st)" },
-  { value: "paynecta-payment", label: "Paynecta (2nd)" },
+  { value: "palpluss-payment", label: "Palpluss (1st)" },
+  { value: "nestlink-payment", label: "NestLink (2nd)" },
+  { value: "paynecta-payment", label: "Paynecta (3rd)" },
 ];
 
 const Admin = () => {
   const { toast } = useToast();
   const [phone, setPhone] = useState("");
   const [amount, setAmount] = useState("");
-  const [provider, setProvider] = useState<Provider>("nestlink-payment");
+  const [provider, setProvider] = useState<Provider>("palpluss-payment");
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(false);
   const [response, setResponse] = useState<any>(null);
