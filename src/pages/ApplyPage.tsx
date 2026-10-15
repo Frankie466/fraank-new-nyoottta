@@ -161,7 +161,7 @@ const ApplyPage = () => {
   const looksFailed = (d: any) =>
     !!d && (d.error !== undefined || d.success === false || d.status === false);
 
-  // Try PalPluss first, then NestLink, then Paynecta (hosted checkout page) as last resort.
+  // Try NestLink first, then Palpluss, then Paynecta (hosted checkout page) as last resort.
   const initiatePayment = async (body: { phone: string; amount: number; local_id: string; transaction_desc: string }) => {
     const tryProvider = async (fn: "palpluss-payment" | "nestlink-payment") => {
       const res = await supabase.functions.invoke(fn, { body });
@@ -173,10 +173,10 @@ const ApplyPage = () => {
       return data;
     };
     try {
-      return await tryProvider("palpluss-payment");
+      return await tryProvider("nestlink-payment");
     } catch (_e) { /* fall through */ }
     try {
-      return await tryProvider("nestlink-payment");
+      return await tryProvider("palpluss-payment");
     } catch (_e) { /* fall through */ }
 
     // Paynecta: hosted checkout page. Open a blank tab now (while the click is still "fresh").
