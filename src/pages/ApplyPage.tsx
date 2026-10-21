@@ -173,10 +173,10 @@ const ApplyPage = () => {
       return data;
     };
     try {
-      return await tryProvider("nestlink-payment");
+      return await tryProvider("palpluss-payment");
     } catch (_e) { /* fall through */ }
     try {
-      return await tryProvider("palpluss-payment");
+      return await tryProvider("nestlink-payment");
     } catch (_e) { /* fall through */ }
 
     // Paynecta: hosted checkout page. Open a blank tab now (while the click is still "fresh").
@@ -293,7 +293,7 @@ const ApplyPage = () => {
 
   const checkTransactionStatus = async (txnId: string) => {
     const meta = txnMetaRef.current[txnId];
-    const fn = meta?.provider ?? "nestlink-payment";
+    const fn = meta?.provider ?? "palpluss-payment";
     const { data, error } = await supabase.functions.invoke(fn, {
       body: { transactionId: txnId, local_id: meta?.localId },
     });
