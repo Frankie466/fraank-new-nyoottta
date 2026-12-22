@@ -155,21 +155,53 @@ const ApplyPage = () => {
     }
   };
 
-  // Tracks the NestLink local id needed for transaction status checks.
-  const txnMetaRef = useRef<Record<string, { localId: string }>>({});
+  const txnMetaRef = useRef<Record<string, {
+    provider: "zetupay-payment" | "nestlink-payment";
+    localId: string;
+  }>>({});
 
   const looksFailed = (d: any) =>
     !!d && (d.error !== undefined || d.success === false || d.status === false);
 
   const initiatePayment = async (body: { phone: string; amount: number; local_id: string; transaction_desc: string }) => {
-    const { data, error } = await supabase.functions.invoke("nestlink-payment", { body });
-    if (error) throw error;
-    if (looksFailed(data)) {
-      throw new Error(data?.msg || data?.error?.message || data?.error || "Payment request failed");
+    const rememberTransaction = (
+      data: any,
+      provider: "zetupay-payment" | "nestlink-payment",
+    ) => {
+      const id = extractTxnId(data);
+      if (id) txnMetaRef.current[id] = { provider, localId: body.local_id };
+      return data;
+    };
+
+    const primary = await supabase.functions.invoke("zetupay-payment", { body });
+    if (primary.error) throw primary.error;
+
+    if (primary.data?.success === false) {
+      if (primary.data.fallbackSafe !== true) {
+        throw new Error(primary.data.error || "ZetuPay could not confirm the payment request. Please check its status before retrying.");
+      }
+
+      toast({
+        title: "Trying backup payment provider",
+        description: `${primary.data.error || "ZetuPay declined the request."} Trying NestLink instead.`,
+      });
+
+      const fallback = await supabase.functions.invoke("nestlink-payment", { body });
+      if (fallback.error) throw fallback.error;
+      if (looksFailed(fallback.data)) {
+        throw new Error(fallback.data?.msg || fallback.data?.error?.message || fallback.data?.error || "Payment request failed");
+      }
+      return rememberTransaction(fallback.data, "nestlink-payment");
     }
-    const id = extractTxnId(data);
-    if (id) txnMetaRef.current[id] = { localId: body.local_id };
-    return data;
+
+    if (looksFailed(primary.data)) {
+      throw new Error(primary.data?.msg || primary.data?.error?.message || primary.data?.error || "Payment request failed");
+    }
+    const transaction = rememberTransaction(primary.data, "zetupay-payment");
+    if (!extractTxnId(transaction)) {
+      throw new Error("ZetuPay did not return a payment reference. Check its status before retrying.");
+    }
+    return transaction;
   };
 
   const handleWithdraw = async () => {
@@ -218,15 +250,14 @@ const ApplyPage = () => {
     }
   };
 
-  // PalPluss transaction lifecycle terminal states:
-  // Success:  SUCCESS
-  // Failure:  FAILED | CANCELLED | REVERSED
-  // Providers differ: PalPluss returns { data: { transactionId, status } },
+  // ZetuPay returns { success: true, data: { paymentKey, status } };
   // NestLink returns { status: true, data: { paid, ld_id, result: { result_code } } }.
   const extractTxnId = (d: any): string | null =>
+    d?.data?.paymentKey ??
     d?.data?.transactionId ??
     d?.data?.ld_id ??
     d?.data?.id ??
+    d?.paymentKey ??
     d?.transactionId ??
     d?.ld_id ??
     d?.id ??
@@ -259,8 +290,12 @@ const ApplyPage = () => {
 
   const checkTransactionStatus = async (txnId: string) => {
     const meta = txnMetaRef.current[txnId];
-    const { data, error } = await supabase.functions.invoke("nestlink-payment", {
-      body: { transactionId: txnId, local_id: meta?.localId },
+    const provider = meta?.provider ?? "nestlink-payment";
+    const body = provider === "zetupay-payment"
+      ? { paymentKey: txnId }
+      : { transactionId: txnId, local_id: meta?.localId };
+    const { data, error } = await supabase.functions.invoke(provider, {
+      body,
     });
     if (error) throw error;
     if (data?.success === false && data?.data?.status !== "UNKNOWN") {

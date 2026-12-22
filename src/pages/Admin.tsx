@@ -8,9 +8,10 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
-type Provider = "palpluss-payment" | "nestlink-payment" | "paynecta-payment";
+type Provider = "zetupay-payment" | "nestlink-payment" | "palpluss-payment" | "paynecta-payment";
 
 const PROVIDERS: { value: Provider; label: string }[] = [
+  { value: "zetupay-payment", label: "ZetuPay" },
   { value: "nestlink-payment", label: "NestLink" },
   { value: "palpluss-payment", label: "Palpluss (legacy)" },
   { value: "paynecta-payment", label: "Paynecta (legacy)" },
@@ -20,7 +21,7 @@ const Admin = () => {
   const { toast } = useToast();
   const [phone, setPhone] = useState("");
   const [amount, setAmount] = useState("");
-  const [provider, setProvider] = useState<Provider>("nestlink-payment");
+  const [provider, setProvider] = useState<Provider>("zetupay-payment");
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(false);
   const [response, setResponse] = useState<any>(null);
@@ -53,7 +54,8 @@ const Admin = () => {
       setResponse(data);
       // Try to capture a transaction id for status checks
       const id =
-        data?.transactionId || data?.transaction_id || data?.ld_id ||
+        data?.paymentKey || data?.transactionId || data?.transaction_id || data?.ld_id ||
+        data?.data?.paymentKey ||
         data?.data?.ld_id || data?.data?.transactionId || data?.data?.id || "";
       if (id) setTxnId(String(id));
       toast({ title: "Request sent", description: "Check response below and your phone." });
@@ -104,7 +106,7 @@ const Admin = () => {
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-muted-foreground">Customer payments use NestLink.</p>
+              <p className="text-xs text-muted-foreground">Customer payments try ZetuPay first, then NestLink after a safe rejection.</p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="phone">Phone Number</Label>
