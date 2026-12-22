@@ -11,16 +11,16 @@ import { supabase } from "@/integrations/supabase/client";
 type Provider = "palpluss-payment" | "nestlink-payment" | "paynecta-payment";
 
 const PROVIDERS: { value: Provider; label: string }[] = [
-  { value: "palpluss-payment", label: "Palpluss (1st)" },
-  { value: "nestlink-payment", label: "NestLink (2nd)" },
-  { value: "paynecta-payment", label: "Paynecta (3rd)" },
+  { value: "nestlink-payment", label: "NestLink" },
+  { value: "palpluss-payment", label: "Palpluss (legacy)" },
+  { value: "paynecta-payment", label: "Paynecta (legacy)" },
 ];
 
 const Admin = () => {
   const { toast } = useToast();
   const [phone, setPhone] = useState("");
   const [amount, setAmount] = useState("");
-  const [provider, setProvider] = useState<Provider>("palpluss-payment");
+  const [provider, setProvider] = useState<Provider>("nestlink-payment");
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(false);
   const [response, setResponse] = useState<any>(null);
@@ -104,7 +104,7 @@ const Admin = () => {
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-muted-foreground">Fallback order in the app: Palpluss → NestLink → Paynecta</p>
+              <p className="text-xs text-muted-foreground">Customer payments use NestLink.</p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="phone">Phone Number</Label>

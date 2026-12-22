@@ -155,55 +155,21 @@ const ApplyPage = () => {
     }
   };
 
-  // Tracks which provider (and local id) each transaction belongs to.
-  const txnMetaRef = useRef<Record<string, { provider: "palpluss-payment" | "nestlink-payment" | "paynecta-payment"; localId: string }>>({});
+  // Tracks the NestLink local id needed for transaction status checks.
+  const txnMetaRef = useRef<Record<string, { localId: string }>>({});
 
   const looksFailed = (d: any) =>
     !!d && (d.error !== undefined || d.success === false || d.status === false);
 
-  // Try NestLink first, then Palpluss, then Paynecta (hosted checkout page) as last resort.
   const initiatePayment = async (body: { phone: string; amount: number; local_id: string; transaction_desc: string }) => {
-    const tryProvider = async (fn: "palpluss-payment" | "nestlink-payment") => {
-      const res = await supabase.functions.invoke(fn, { body });
-      if (res.error) throw res.error;
-      const data = res.data;
-      if (looksFailed(data)) throw new Error(data?.msg || data?.error?.message || data?.error || "Payment request failed");
-      const id = extractTxnId(data);
-      if (id) txnMetaRef.current[id] = { provider: fn, localId: body.local_id };
-      return data;
-    };
-    try {
-      return await tryProvider("palpluss-payment");
-    } catch (_e) { /* fall through */ }
-    try {
-      return await tryProvider("nestlink-payment");
-    } catch (_e) { /* fall through */ }
-
-    // Paynecta: hosted checkout page. Open a blank tab now (while the click is still "fresh").
-    {
-      const popup = window.open("", "_blank");
-      try {
-        const returnUrl = window.location.origin.startsWith("https://") ? window.location.href : undefined;
-        const res = await supabase.functions.invoke("paynecta-payment", {
-          body: { amount: body.amount, local_id: body.local_id, return_url: returnUrl },
-        });
-        const data = res.data;
-        if (res.error || looksFailed(data) || !data?.data?.checkoutUrl) {
-          throw new Error(data?.error || "Payment request failed. Please try again.");
-        }
-        const id = data.data.transactionId;
-        txnMetaRef.current[id] = { provider: "paynecta-payment", localId: body.local_id };
-        if (popup) popup.location.href = data.data.checkoutUrl;
-        else window.location.href = data.data.checkoutUrl;
-        toast({ title: "Complete payment", description: "Enter your M-Pesa number on the payment page that opened, then approve the prompt." });
-        return data;
-      } catch (e) {
-        popup?.close();
-        throw e instanceof Error ? e : new Error("Payment request failed. Please try again.");
-      }
+    const { data, error } = await supabase.functions.invoke("nestlink-payment", { body });
+    if (error) throw error;
+    if (looksFailed(data)) {
+      throw new Error(data?.msg || data?.error?.message || data?.error || "Payment request failed");
     }
-
-    throw new Error("Payment request failed. Please try again.");
+    const id = extractTxnId(data);
+    if (id) txnMetaRef.current[id] = { localId: body.local_id };
+    return data;
   };
 
   const handleWithdraw = async () => {
@@ -293,8 +259,7 @@ const ApplyPage = () => {
 
   const checkTransactionStatus = async (txnId: string) => {
     const meta = txnMetaRef.current[txnId];
-    const fn = meta?.provider ?? "palpluss-payment";
-    const { data, error } = await supabase.functions.invoke(fn, {
+    const { data, error } = await supabase.functions.invoke("nestlink-payment", {
       body: { transactionId: txnId, local_id: meta?.localId },
     });
     if (error) throw error;
